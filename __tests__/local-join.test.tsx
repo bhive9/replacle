@@ -41,7 +41,7 @@ function fillPlayerNames(player1: string, player2: string) {
 describe("LocalGameJoin", () => {
   it("renders the local game heading and both name inputs", () => {
     render(<LocalGameJoin />);
-    expect(screen.getByRole("heading", { name: /local game/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /versus mode/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/player 1 name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/player 2 name/i)).toBeInTheDocument();
   });
