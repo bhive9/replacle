@@ -1,7 +1,13 @@
 "use client";
 
-import { Button, Container, Typography } from "@mui/material";
-import RefreshIcon from "@mui/icons-material/Refresh";
+import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { Box, Button, Typography } from "@mui/material";
+import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
+import PageShell from "@/components/ui/PageShell";
+import LadderPath from "@/components/game/LadderPath";
+import { display, mono, tokens } from "@/theme";
 
 interface SoloWinScreenProps {
   /** Ladder steps the player actually used (excluding the start word). */
@@ -12,6 +18,8 @@ interface SoloWinScreenProps {
   /** Hints spent on this run; omitted or zero means a clean solve. */
   hintsUsed?: number;
   onPlayAgain: () => void;
+  /** Optional solved ladder, so the result shows the run. */
+  history?: string[];
 }
 
 export default function SoloWinScreen({
@@ -20,45 +28,127 @@ export default function SoloWinScreen({
   target,
   hintsUsed,
   onPlayAgain,
+  history,
 }: SoloWinScreenProps) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
+
   return (
-    <Container maxWidth="sm" sx={{ py: 10, textAlign: "center" }}>
-      <Typography variant="h1" gutterBottom color="secondary">
-        Replacle
-      </Typography>
-      <Typography
-        variant="h2"
-        gutterBottom
-        color="success.main"
-        sx={{ mt: 2 }}
-        tabIndex={-1}
-        ref={(el) => el?.focus()}
+    <PageShell>
+      <Box
+        component="main"
+        sx={{
+          flex: 1,
+          display: "grid",
+          placeItems: "center",
+          py: { xs: 4, sm: 7 },
+        }}
       >
-        🎉 You made it to {target.toUpperCase()}!
-      </Typography>
-      <Typography variant="body1" sx={{ mb: 1, color: "text.secondary" }}>
-        Solved in {moves} {moves === 1 ? "move" : "moves"} — par was {par}
-        {hintsUsed ? ` with ${hintsUsed} ${hintsUsed === 1 ? "hint" : "hints"}` : ""}
-      </Typography>
-      {moves === par && (
-        <Typography variant="body1" sx={{ mb: 2, color: "success.main", fontWeight: 700 }}>
-          Perfect ladder!
-        </Typography>
-      )}
-      <Typography variant="body2" sx={{ mb: 4, color: "text.secondary" }}>
-        {moves <= par
-          ? "You matched or beat the shortest possible ladder."
-          : `A shorter ladder exists — ${par} moves.`}
-      </Typography>
-      <Button
-        variant="outlined"
-        size="large"
-        onClick={onPlayAgain}
-        startIcon={<RefreshIcon />}
-        color="secondary"
-      >
-        New Puzzle
-      </Button>
-    </Container>
+        <Box sx={{ width: "100%", maxWidth: 980 }}>
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", md: history?.length ? "minmax(0, 1fr) 280px" : "minmax(0, 1fr)" },
+              gap: { xs: 4, md: 6 },
+              alignItems: "start",
+            }}
+          >
+            <Box>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <Box
+                  aria-hidden="true"
+                  sx={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: "50%",
+                    backgroundColor: tokens.successSoft,
+                    color: tokens.success,
+                    display: "grid",
+                    placeItems: "center",
+                  }}
+                >
+                  <CheckRoundedIcon sx={{ fontSize: 14 }} />
+                </Box>
+                <Typography sx={{ fontFamily: mono, fontSize: 11, letterSpacing: "0.04em", color: tokens.inkSecondary }}>
+                  Ladder complete
+                </Typography>
+              </Box>
+
+              <Typography
+                component="h1"
+                tabIndex={-1}
+                ref={headingRef}
+                sx={{
+                  mt: 2,
+                  fontFamily: display,
+                  fontSize: { xs: "2.5rem", sm: "3.5rem" },
+                  fontWeight: 500,
+                  lineHeight: 1.04,
+                  letterSpacing: "-0.03em",
+                  color: tokens.ink,
+                  outline: "none",
+                  "&:focus-visible": { outline: "none" },
+                }}
+              >
+                You made it to {target.toUpperCase()}
+              </Typography>
+
+              <Typography sx={{ mt: 1.5, fontSize: 16, color: tokens.inkSecondary }}>
+                Solved in {moves} {moves === 1 ? "move" : "moves"}
+                {hintsUsed ? ` with ${hintsUsed} ${hintsUsed === 1 ? "hint" : "hints"}` : ""} par was {par}.
+              </Typography>
+              {moves === par && !hintsUsed ? (
+                <Typography sx={{ mt: 0.75, fontSize: 14, fontWeight: 600, color: tokens.success }}>
+                  Perfect ladder
+                </Typography>
+              ) : null}
+              {moves === par && hintsUsed ? (
+                <Typography sx={{ mt: 0.75, fontSize: 13, color: tokens.inkMuted }}>
+                  Par, with help
+                </Typography>
+              ) : null}
+              {moves > par ? (
+                <Typography sx={{ mt: 0.5, fontSize: 13, color: tokens.inkMuted }}>
+                  A shorter ladder exists {par} moves
+                </Typography>
+              ) : null}
+
+              <Box sx={{ display: "flex", gap: 1.5, mt: 3.5, flexWrap: "wrap" }}>
+                <Button
+                  variant="contained"
+                  size="large"
+                  onClick={onPlayAgain}
+                  startIcon={<RefreshRoundedIcon sx={{ fontSize: "18px !important" }} />}
+                >
+                  New puzzle
+                </Button>
+                <Button component={Link} href="/" variant="outlined" size="large">
+                  Home
+                </Button>
+              </Box>
+            </Box>
+
+            {history && history.length > 0 ? (
+              <Box
+                sx={{
+                  borderTop: { xs: "1px solid " + tokens.hairline, md: "none" },
+                  borderLeft: { md: "1px solid " + tokens.hairline },
+                  pt: { xs: 3, md: 0 },
+                  pl: { md: 4 },
+                }}
+              >
+                <Typography sx={{ fontFamily: mono, fontSize: 10, letterSpacing: "0.04em", color: tokens.inkMuted, mb: 1.5 }}>
+                  Your ladder
+                </Typography>
+                <LadderPath words={history} maxHeight={420} size="md" />
+              </Box>
+            ) : null}
+          </Box>
+        </Box>
+      </Box>
+    </PageShell>
   );
 }

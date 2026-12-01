@@ -27,7 +27,7 @@ describe("TurnCountdown", () => {
     expect(screen.getByText("0s")).toBeInTheDocument();
     expect(onTimeout).toHaveBeenCalledTimes(1);
 
-    // The interval must stop after expiry — no repeated callbacks.
+    // The interval must stop after expiry no repeated callbacks.
     act(() => jest.advanceTimersByTime(10_000));
     expect(onTimeout).toHaveBeenCalledTimes(1);
   });

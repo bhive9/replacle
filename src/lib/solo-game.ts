@@ -5,7 +5,7 @@ export interface SoloPuzzle {
   start: string;
   /** The word the player must reach; the game is won the moment it is played. */
   target: string;
-  /** Length of the shortest possible ladder — the score to beat. */
+  /** Length of the shortest possible ladder the score to beat. */
   par: number;
 }
 
@@ -149,12 +149,12 @@ export function validateSoloMove(
   dictionary: Set<string>
 ): SoloMoveResult {
   const w = word.trim().toLowerCase();
-  if (w.length !== 4) return { accepted: false, error: "Word must be 4 letters long!" };
+  if (w.length !== 4) return { accepted: false, error: "Word must be 4 letters long" };
   const seenAt = history.indexOf(w);
   if (seenAt !== -1) return { accepted: true, won: false, rewindTo: seenAt };
-  if (!dictionary.has(w)) return { accepted: false, error: "That's not in my dictionary!" };
+  if (!dictionary.has(w)) return { accepted: false, error: "That's not in my dictionary" };
   if (!isOneLetterDifferent(history[history.length - 1], w)) {
-    return { accepted: false, error: "Must change exactly one letter!" };
+    return { accepted: false, error: "Must change exactly one letter" };
   }
   return { accepted: true, won: w === target };
 }

@@ -1,19 +1,42 @@
 "use client";
 
-import { Container } from "@mui/material";
+import { Box } from "@mui/material";
 import type { ReactNode } from "react";
 
 /**
- * Fixed-viewport flex column shared by both game pages: the page itself never
- * scrolls, the history area scrolls internally, and the input stays on screen.
+ * Immersive game frame: full-height paper on desktop, roomy scroll on mobile.
+ * The board owns the remaining height; history scrolls inside it.
  */
 export default function GamePageContainer({ children }: { children: ReactNode }) {
   return (
-    <Container
-      maxWidth="sm"
-      sx={{ py: 4, height: "100dvh", overflow: "hidden", display: "flex", flexDirection: "column" }}
+    <Box
+      component="main"
+      sx={{
+        minHeight: "100dvh",
+        display: "flex",
+        flexDirection: "column",
+        backgroundColor: "background.default",
+        px: { xs: 2, sm: 3, lg: 4 },
+        py: { xs: 1.5, sm: 2 },
+        "@media (min-width: 1200px) and (min-height: 760px)": {
+          height: "100dvh",
+          overflow: "hidden",
+        },
+      }}
     >
-      {children}
-    </Container>
+      <Box
+        sx={{
+          width: "100%",
+          maxWidth: 1120,
+          mx: "auto",
+          flex: 1,
+          minHeight: 0,
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        {children}
+      </Box>
+    </Box>
   );
 }

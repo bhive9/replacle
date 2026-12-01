@@ -28,20 +28,15 @@ function shortestLadder(start: string, target: string): string[] {
 
 test("player solves a solo puzzle from start to target", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /letter hop/i }).click();
+  await page.getByRole("link", { name: /letter hop/i }).click();
   await expect(page).toHaveURL(/\/game\/letter-hop$/);
 
-  // Read the generated puzzle from the start/target panel (letter tiles)
-  await page.getByText("Target", { exact: true }).waitFor();
-  const readWord = async (label: string) => {
-    const tiles = page
-      .getByText(label, { exact: true })
-      .locator("..")
-      .locator(".MuiPaper-root");
-    return (await tiles.allTextContents()).join("").toLowerCase();
-  };
-  const start = await readWord("Start");
-  const target = await readWord("Target");
+  // Read the generated puzzle from the puzzle section's accessible name
+  const puzzle = page.getByRole("region", { name: /^Puzzle from/i });
+  await puzzle.waitFor();
+  const match = /from ([A-Z]{4}) to ([A-Z]{4})/.exec((await puzzle.getAttribute("aria-label"))!)!;
+  const start = match[1].toLowerCase();
+  const target = match[2].toLowerCase();
   expect(start).toMatch(/^[a-z]{4}$/);
   expect(target).toMatch(/^[a-z]{4}$/);
   expect(start).not.toBe(target);
@@ -64,5 +59,5 @@ test("player solves a solo puzzle from start to target", async ({ page }) => {
   await expect(page.getByText(new RegExp(`you made it to ${target}`, "i"))).toBeVisible();
   await expect(page.getByText(/solved in/i)).toBeVisible();
   await page.getByRole("button", { name: /new puzzle/i }).click();
-  await expect(page.getByText("Target", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: /^Puzzle from/i })).toBeVisible();
 });

@@ -82,7 +82,7 @@ describe("validateSoloMove", () => {
   it("rejects words that are not four letters", () => {
     expect(validateSoloMove([start], target, "cords", dictionary)).toEqual({
       accepted: false,
-      error: "Word must be 4 letters long!",
+      error: "Word must be 4 letters long",
     });
   });
 
@@ -105,14 +105,14 @@ describe("validateSoloMove", () => {
   it("rejects non-dictionary words", () => {
     expect(validateSoloMove([start], target, "xxxx", dictionary)).toEqual({
       accepted: false,
-      error: "That's not in my dictionary!",
+      error: "That's not in my dictionary",
     });
   });
 
   it("rejects steps that change more than one letter", () => {
     expect(validateSoloMove([start], target, "card", dictionary)).toEqual({
       accepted: false,
-      error: "Must change exactly one letter!",
+      error: "Must change exactly one letter",
     });
   });
 });

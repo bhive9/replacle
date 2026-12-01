@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Box, Typography } from "@mui/material";
 import { TURN_TIME_LIMIT } from "@/lib/game-logic";
+import { mono, tokens } from "@/theme";
 
 interface TurnCountdownProps {
   /** Epoch ms the current turn started, or null when no turn is active. */
@@ -12,6 +14,8 @@ interface TurnCountdownProps {
   rounding?: "floor" | "ceil";
   onTimeout?: () => void;
   suffix?: string;
+  /** Draw the draining turn bar under the number. */
+  showBar?: boolean;
 }
 
 function remainingFor(turnStartTime: number, rounding: "floor" | "ceil"): number {
@@ -31,6 +35,7 @@ export default function TurnCountdown({
   rounding = "floor",
   onTimeout,
   suffix = "s",
+  showBar = false,
 }: TurnCountdownProps) {
   const [remaining, setRemaining] = useState(() =>
     turnStartTime === null ? TURN_TIME_LIMIT : remainingFor(turnStartTime, rounding)
@@ -55,10 +60,58 @@ export default function TurnCountdown({
     return () => clearInterval(interval);
   }, [turnStartTime, tickMs, rounding]);
 
+  const low = remaining <= 10;
+  const percent = Math.max(0, Math.min(100, (remaining / TURN_TIME_LIMIT) * 100));
+
   return (
-    <>
-      {remaining}
-      {suffix}
-    </>
+    <Box sx={{ minWidth: 0, width: showBar ? "100%" : undefined }}>
+      <Typography
+        component="span"
+        role="timer"
+        aria-live="off"
+        sx={{
+          display: "inline-block",
+          fontFamily: mono,
+          fontSize: { xs: 28, sm: 34 },
+          fontWeight: 600,
+          lineHeight: 1,
+          fontVariantNumeric: "tabular-nums",
+          letterSpacing: "-0.02em",
+          color: low ? tokens.danger : tokens.ink,
+        }}
+      >
+        {remaining}
+        {suffix}
+      </Typography>
+      {showBar ? (
+        <Box
+          role="progressbar"
+          aria-label="Time remaining"
+          aria-valuemin={0}
+          aria-valuemax={TURN_TIME_LIMIT}
+          aria-valuenow={remaining}
+          sx={{
+            mt: 1,
+            height: 4,
+            width: "100%",
+            borderRadius: 999,
+            backgroundColor: tokens.hairline,
+            overflow: "hidden",
+          }}
+        >
+          <Box
+            sx={{
+              width: "100%",
+              height: "100%",
+              backgroundColor: low ? tokens.danger : tokens.primary,
+              borderRadius: 999,
+              transform: `scaleX(${percent / 100})`,
+              transformOrigin: "left center",
+              transition: "transform 250ms linear, background-color 180ms ease",
+            }}
+          />
+        </Box>
+      ) : null}
+    </Box>
   );
 }

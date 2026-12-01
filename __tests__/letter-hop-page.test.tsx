@@ -2,7 +2,7 @@ import { render, screen, fireEvent, waitFor, within } from "@testing-library/rea
 import LetterHopPage from "@/app/game/letter-hop/page";
 
 // cold → cord → card → ward → warm : a clean 4-step ladder.
-// Depths from warm: ward/word 1, card 2, cord/wold 3, cold 4 — covers the
+// Depths from warm: ward/word 1, card 2, cord/wold 3, cold 4 covers the
 // easy (2–3) and medium (4–5) bands.
 const dictionary = new Set(["cold", "cord", "card", "ward", "warm", "word", "wold"]);
 const DIFFICULTY_KEY = "replacle:solo-difficulty";
@@ -16,12 +16,8 @@ const oneLetterDiff = (a: string, b: string) =>
   a.length === b.length && [...a].filter((c, i) => c !== b[i]).length === 1;
 
 const currentStart = () => {
-  const tiles = screen.getByText("Start").parentElement!;
-  return within(tiles)
-    .getAllByText(/^[A-Z]$/)
-    .map((el) => el.textContent)
-    .join("")
-    .toLowerCase();
+  const label = screen.getByRole("region", { name: /puzzle from/i }).getAttribute("aria-label")!;
+  return /from ([A-Z]{4}) to/.exec(label)![1].toLowerCase();
 };
 
 const play = (word: string) => {
@@ -66,16 +62,17 @@ describe("LetterHopPage", () => {
 
   it("switches difficulty immediately when no moves have been made", async () => {
     render(<LetterHopPage />);
-    await screen.findByText("Target");
+    await screen.findByRole("region", { name: /puzzle from/i });
     fireEvent.click(screen.getByRole("button", { name: "Easy" }));
     await waitFor(() => expect(screen.getByText(/par [23]/i)).toBeInTheDocument());
   });
 
   it("asks for confirmation before discarding an in-progress run", async () => {
     render(<LetterHopPage />);
-    await screen.findByText("Target");
+    await screen.findByRole("region", { name: /puzzle from/i });
     const move = playFirstMove();
-    await waitFor(() => expect(screen.getByText(move.toUpperCase())).toBeInTheDocument());
+    const historyOf = () => within(screen.getByRole("log", { name: /move history/i }));
+    await waitFor(() => expect(historyOf().getByText(move.toUpperCase())).toBeInTheDocument());
 
     fireEvent.click(screen.getByRole("button", { name: "Easy" }));
     const dialog = await screen.findByRole("dialog");
@@ -84,32 +81,37 @@ describe("LetterHopPage", () => {
 
     fireEvent.click(within(dialog).getByRole("button", { name: /cancel/i }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(screen.getByText(move.toUpperCase())).toBeInTheDocument(); // run kept
+    expect(historyOf().getByText(move.toUpperCase())).toBeInTheDocument(); // run kept
   });
 
   it("starts the confirmed difficulty after confirmation", async () => {
     render(<LetterHopPage />);
-    await screen.findByText("Target");
+    await screen.findByRole("region", { name: /puzzle from/i });
     const move = playFirstMove();
-    await waitFor(() => expect(screen.getByText(move.toUpperCase())).toBeInTheDocument());
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole("log", { name: /move history/i })).getByText(move.toUpperCase())
+      ).toBeInTheDocument()
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Easy" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: /start over/i }));
     await waitFor(() => expect(screen.getByText(/par [23]/i)).toBeInTheDocument());
-    expect(screen.queryByText(move.toUpperCase())).not.toBeInTheDocument();
+    const history = await screen.findByRole("log", { name: /move history/i });
+    expect(within(history).queryByText(move.toUpperCase())).not.toBeInTheDocument();
   });
 
   it("keeps the chosen difficulty across reloads", async () => {
     const { unmount } = render(<LetterHopPage />);
-    await screen.findByText("Target");
+    await screen.findByRole("region", { name: /puzzle from/i });
     fireEvent.click(screen.getByRole("button", { name: "Easy" }));
     await waitFor(() => expect(screen.getByText(/par [23]/i)).toBeInTheDocument());
     expect(localStorage.getItem(DIFFICULTY_KEY)).toBe("easy");
     unmount();
 
     render(<LetterHopPage />);
-    await screen.findByText("Target");
+    await screen.findByRole("region", { name: /puzzle from/i });
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Easy" })).toHaveAttribute("aria-pressed", "true")
     );
@@ -117,8 +119,8 @@ describe("LetterHopPage", () => {
 
   it("badges the hint button with the number of hints used", async () => {
     render(<LetterHopPage />);
-    await screen.findByText("Target");
-    fireEvent.click(screen.getByRole("button", { name: /hint: reveal/i }));
+    await screen.findByRole("region", { name: /puzzle from/i });
+    fireEvent.click(screen.getByRole("button", { name: /reveal the next word/i }));
     await waitFor(() => expect(screen.getByText("1")).toBeInTheDocument());
   });
 });

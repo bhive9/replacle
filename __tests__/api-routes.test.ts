@@ -48,7 +48,7 @@ import { GameState } from "@/lib/game-state";
 import { dictionary } from "@/lib/remote-words";
 
 function findLegalMove(word: string): string {
-  // Change exactly one letter into another dictionary word — computed from the
+  // Change exactly one letter into another dictionary word computed from the
   // real dictionary because the ready flow deals a random starting word.
   for (let i = 0; i < word.length; i++) {
     for (const letter of "abcdefghijklmnopqrstuvwxyz") {

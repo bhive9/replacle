@@ -1,29 +1,98 @@
 "use client";
 
-import { Box, IconButton, Typography } from "@mui/material";
-import RefreshIcon from "@mui/icons-material/Refresh";
+import Link from "next/link";
+import { Box, Button } from "@mui/material";
+import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
+import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
+import Wordmark from "@/components/brand/Wordmark";
+import { tokens } from "@/theme";
 
 interface GameHeaderProps {
   onNewGame: () => void;
   newGameDisabled?: boolean;
+  /** Small context line under the product name, e.g. "Letter Hop". */
+  modeLabel?: string;
+  /** Show the Home action (on by default). */
+  showHome?: boolean;
+  /** Show the New game action here (on by default; games may place it elsewhere). */
+  showNewGame?: boolean;
 }
 
-export default function GameHeader({ onNewGame, newGameDisabled }: GameHeaderProps) {
+export default function GameHeader({
+  onNewGame,
+  newGameDisabled,
+  modeLabel,
+  showHome = true,
+  showNewGame = true,
+}: GameHeaderProps) {
   return (
-    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3, flexShrink: 0 }}>
-      {/* h3 sizing keeps the compact game header; h1 keeps the page outline sane. */}
-      <Typography variant="h3" component="h1" color="secondary" sx={{ m: 0 }}>
-        Replacle
-      </Typography>
-      <IconButton
-        onClick={onNewGame}
-        title="New Game"
-        aria-label="New game"
-        disabled={newGameDisabled}
-        sx={{ width: "2.75rem", height: "2.75rem" }}
-      >
-        <RefreshIcon />
-      </IconButton>
+    <Box
+      component="header"
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 2,
+        py: { xs: 1.5, sm: 2 },
+        flexShrink: 0,
+      }}
+    >
+      <Wordmark asHeading modeLabel={modeLabel} />
+      <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+        {showHome ? (
+          <Button
+            component={Link}
+            href="/"
+            aria-label="Home"
+            variant="text"
+            startIcon={<HomeRoundedIcon sx={{ fontSize: "18px !important" }} />}
+            sx={{
+              minHeight: 44,
+              px: { xs: 1.25, sm: 1.5 },
+              color: tokens.inkSecondary,
+              fontSize: 13,
+              border: "1px solid " + tokens.hairline,
+              "& .MuiButton-startIcon": { ml: 0, mr: 0 },
+              "@media (min-width:480px)": {
+                border: "none",
+                "& .MuiButton-startIcon": { mr: "8px" },
+              },
+            }}
+          >
+            <Box
+              component="span"
+              sx={{ display: "none", "@media (min-width:480px)": { display: "inline" } }}
+            >
+              Home
+            </Box>
+          </Button>
+        ) : null}
+        {showNewGame ? (
+          <Button
+            onClick={onNewGame}
+            disabled={newGameDisabled}
+            aria-label="New game"
+            variant="outlined"
+            startIcon={<RefreshRoundedIcon sx={{ fontSize: "18px !important" }} />}
+            sx={{
+              minHeight: 44,
+              px: { xs: 1.25, sm: 1.75 },
+              fontSize: 13,
+              "& .MuiButton-startIcon": { ml: 0, mr: 0 },
+              "@media (min-width:480px)": {
+                "& .MuiButton-startIcon": { mr: "8px" },
+              },
+            }}
+          >
+            <Box
+              component="span"
+              sx={{ display: "none", "@media (min-width:480px)": { display: "inline" } }}
+            >
+              New game
+            </Box>
+          </Button>
+        ) : null}
+      </Box>
     </Box>
   );
 }

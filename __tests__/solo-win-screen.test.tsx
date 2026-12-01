@@ -7,7 +7,7 @@ describe("SoloWinScreen", () => {
 
   it("celebrates the solve and shows the ladder stats", () => {
     renderWin();
-    expect(screen.getByText(/you made it to warm!/i)).toBeInTheDocument();
+    expect(screen.getByText(/you made it to warm/i)).toBeInTheDocument();
     expect(screen.getByText(/solved in 5 moves/i)).toBeInTheDocument();
     expect(screen.getByText(/par was 4/i)).toBeInTheDocument();
   });

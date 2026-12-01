@@ -1,30 +1,27 @@
 "use client";
 
-import { Box, Paper, Typography } from "@mui/material";
+import { Box } from "@mui/material";
+import { TileRow, TileSize } from "@/components/game/LetterTile";
+import { changedLetterIndex } from "@/lib/letter-diff";
 
-export default function WordDisplay({ word }: { word: string }) {
-  const tile = { width: "3.75rem", height: "4.375rem", fontSize: "2.5rem" };
+interface WordDisplayProps {
+  word: string;
+  /** Previous rung, used to highlight the one letter that changed. */
+  previous?: string;
+  /** Set false to render all tiles in the plain tone. */
+  highlightChanged?: boolean;
+  /** Tile size for the tiles variant. */
+  size?: TileSize;
+}
+
+/** The current rung: four letter tiles, with the changed letter highlighted by default. */
+export default function WordDisplay({ word, previous, highlightChanged = true, size = "lg" }: WordDisplayProps) {
+  const changed = highlightChanged && previous ? changedLetterIndex(previous, word) : -1;
+
   return (
-    <Box
-      sx={{
-        textAlign: "center", mb: 4, py: 4,
-        border: "2px dashed", borderColor: "primary.main", borderRadius: 4, flexShrink: 0,
-      }}
-    >
-      <Typography variant="caption" sx={{ letterSpacing: 2 }}>Current word</Typography>
-      <Box sx={{ display: "flex", justifyContent: "center", gap: 1, mt: 1 }}>
-        {word.split("").map((char, i) => (
-          <Paper
-            key={i}
-            elevation={2}
-            sx={{
-              width: tile.width, height: tile.height, display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: tile.fontSize, fontWeight: "bold", bgcolor: "white", borderRadius: 2,
-            }}
-          >
-            {char.toUpperCase()}
-          </Paper>
-        ))}
+    <Box component="section" aria-label={`Current word ${word.toUpperCase()}`} sx={{ textAlign: "center", py: { xs: 0.5, sm: 0.75 } }}>
+      <Box sx={{ display: "flex", justifyContent: "center" }}>
+        <TileRow word={word} size={size} changedIndex={changed} gap={0.75} />
       </Box>
     </Box>
   );

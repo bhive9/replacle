@@ -95,7 +95,7 @@ describe("useSoloGame", () => {
 
     act(() => result.current.play("xxxx"));
     expect(result.current.history).toEqual(before);
-    expect(result.current.error).toBe("That's not in my dictionary!");
+    expect(result.current.error).toBe("That's not in my dictionary");
 
     act(() => result.current.clearError());
     expect(result.current.error).toBeNull();

@@ -88,7 +88,7 @@ export function useSoloGame(
   );
 
   // Derive the game during render when the dictionary first becomes available
-  // (React's "adjust state when a prop changes" pattern — no init effect).
+  // (React's "adjust state when a prop changes" pattern no init effect).
   const [initializedFor, setInitializedFor] = useState<Set<string> | null>(null);
   if (ready && dictionary.size > 0 && initializedFor !== dictionary) {
     setInitializedFor(dictionary);
@@ -157,7 +157,7 @@ export function useSoloGame(
     play(path[1]);
     setHintsUsed((used) => used + 1);
     // play() persisted the move with the old count; refresh the saved hint count.
-    // (If the hint won the game the save was removed — nothing to update.)
+    // (If the hint won the game the save was removed nothing to update.)
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const saved = JSON.parse(raw) as SavedSoloGame;

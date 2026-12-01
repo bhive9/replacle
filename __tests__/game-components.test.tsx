@@ -50,7 +50,7 @@ describe("WordDisplay", () => {
 
   it("labels the current-word section", () => {
     render(<WordDisplay word="cold" />);
-    expect(screen.getByText(/current word/i)).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /current word cold/i })).toBeInTheDocument();
   });
 });
 
@@ -115,11 +115,10 @@ describe("WordInput", () => {
     expect(props.onSubmit).not.toHaveBeenCalled();
   });
 
-  it("shows the validation error and lets the player dismiss it", () => {
+  it("shows the validation error as a toast and lets the player dismiss it", () => {
     const onClearError = jest.fn();
-    setup({ error: "Word already used!", onClearError });
-    const alert = screen.getByRole("alert");
-    expect(alert).toHaveTextContent("Word already used!");
+    setup({ error: "Word already used", onClearError });
+    expect(screen.getByText("Word already used")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /close/i }));
     expect(onClearError).toHaveBeenCalledTimes(1);
@@ -127,7 +126,7 @@ describe("WordInput", () => {
 
   it("clears a visible error as soon as the player types", () => {
     const onClearError = jest.fn();
-    setup({ error: "Word already used!", onClearError });
+    setup({ error: "Word already used", onClearError });
     fireEvent.change(screen.getByLabelText(/your word/i), { target: { value: "c" } });
     expect(onClearError).toHaveBeenCalledTimes(1);
   });
@@ -144,8 +143,9 @@ describe("GameOverScreen", () => {
         onPlayAgain={() => {}}
       />
     );
-    expect(screen.getByText(/alice wins!/i)).toBeInTheDocument();
+    expect(screen.getByText(/alice wins/i)).toBeInTheDocument();
     expect(screen.getByText(/total words played: 9/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /alice wins/i })).toHaveFocus();
   });
 
   it("says a timeout win ran out of time", () => {
@@ -158,7 +158,7 @@ describe("GameOverScreen", () => {
         onPlayAgain={() => {}}
       />
     );
-    expect(screen.getByText(/bob ran out of time!/i)).toBeInTheDocument();
+    expect(screen.getByText(/bob ran out of time/i)).toBeInTheDocument();
   });
 
   it("says a no-moves win left the loser without options", () => {

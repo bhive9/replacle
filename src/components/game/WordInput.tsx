@@ -1,7 +1,10 @@
 "use client";
 
-import { Alert, Box, Button, OutlinedInput } from "@mui/material";
-import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import { useEffect, useRef } from "react";
+import { Box, Button, IconButton, OutlinedInput, Snackbar, Typography } from "@mui/material";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import { mono, tokens } from "@/theme";
 
 interface WordInputProps {
   value: string;
@@ -11,8 +14,11 @@ interface WordInputProps {
   disabled?: boolean;
   error?: string | null;
   onClearError?: () => void;
+  /** Replaces the default "Four letters..." line, e.g. with a turn note. */
+  helperText?: string;
 }
 
+/** The move composer. The input reads as a final empty rung, not a form field. */
 export default function WordInput({
   value,
   onChange,
@@ -20,22 +26,58 @@ export default function WordInput({
   disabled = false,
   error,
   onClearError,
+  helperText = "Four letters. Exactly one letter changed.",
 }: WordInputProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Focus on pointer devices where a keyboard is already present. On phones,
+  // autofocus would throw up the keyboard and cover the board before the
+  // player has even read the puzzle.
+  useEffect(() => {
+    if (window.matchMedia?.("(pointer: fine)").matches) {
+      inputRef.current?.focus();
+    }
+  }, []);
+
+  const submit = () => {
+    if (!disabled && value.trim()) onSubmit();
+  };
+
   return (
-    <Box sx={{ pb: 2, flexShrink: 0 }}>
-      {error && (
-        <Alert
-          severity="error"
-          sx={{ mb: 2, borderRadius: 3 }}
-          onClose={onClearError}
-        >
-          {error}
-        </Alert>
-      )}
-      <Box sx={{ display: "flex", gap: 2 }}>
+    <Box sx={{ flexShrink: 0 }}>
+      {/* Move errors are transient toasts, not inline boxes that shift the layout. */}
+      <Snackbar
+        open={Boolean(error)}
+        autoHideDuration={2500}
+        onClose={(_, reason) => {
+          if (reason !== "clickaway") onClearError?.();
+        }}
+        message={error ?? ""}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+        sx={{
+          "& .MuiSnackbarContent-root": {
+            backgroundColor: tokens.tile,
+            color: tokens.ink,
+            border: "1px solid " + tokens.hairline,
+            boxShadow: "none",
+          },
+        }}
+        action={
+          <IconButton
+            aria-label="close"
+            color="inherit"
+            size="small"
+            onClick={() => onClearError?.()}
+          >
+            <CloseRoundedIcon fontSize="small" />
+          </IconButton>
+        }
+      />
+
+      <Box sx={{ display: "flex", gap: 1, alignItems: "stretch" }}>
         <OutlinedInput
           fullWidth
-          placeholder="Type next word..."
+          placeholder="Next word"
           aria-label="Your word"
           value={value}
           onChange={(e) => {
@@ -43,59 +85,70 @@ export default function WordInput({
             if (error) onClearError?.();
           }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !disabled && value.trim()) onSubmit();
+            if (e.key === "Enter") {
+              e.preventDefault();
+              submit();
+            }
           }}
-          autoFocus
+          inputRef={inputRef}
           disabled={disabled}
+          inputProps={{
+            maxLength: 4,
+            autoComplete: "off",
+            autoCapitalize: "characters",
+            spellCheck: false,
+            style: { textAlign: "center" },
+          }}
           sx={{
-            borderRadius: 3,
-            bgcolor: disabled ? "grey.100" : "white",
-            height: "3.25rem",
-            fontSize: "1.25rem",
-            letterSpacing: 2,
-            textTransform: "uppercase",
-            "& .MuiOutlinedInput-notchedOutline": {
-              borderWidth: 2,
-            },
-            "&:hover .MuiOutlinedInput-notchedOutline": {
-              borderWidth: 2,
-            },
+            height: 52,
+            borderRadius: "10px",
+            backgroundColor: disabled ? tokens.raised : tokens.tile,
+            fontFamily: mono,
+            fontSize: { xs: 20, sm: 22 },
+            fontWeight: 600,
+            letterSpacing: "0.22em",
+            // Dark navy from the main-branch palette, instead of the amber accent.
             "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-              borderWidth: 3,
+              borderColor: "#263D5B",
+              borderWidth: 2,
+            },
+            "& input": { paddingLeft: "0.22em" },
+            "& input::placeholder": {
+              fontFamily: "var(--font-sans)",
+              fontSize: 14,
+              fontWeight: 400,
+              letterSpacing: 0,
+              color: tokens.inkMuted,
             },
           }}
-          inputProps={{ maxLength: 4, style: { textAlign: "center" } }}
         />
         <Button
-          variant="contained"
-          onClick={onSubmit}
+          onClick={submit}
           disabled={disabled || !value.trim()}
+          aria-label="Submit word"
+          variant="contained"
           sx={{
-            height: "3.25rem",
-            minWidth: "3.25rem",
-            borderRadius: 3,
-            padding: 0,
-            boxShadow: 3,
-            transition: "all 0.2s ease",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            height: 52,
+            minWidth: { xs: 52, sm: 108 },
+            px: { xs: 0, sm: 2 },
+            gap: 1,
+            flexShrink: 0,
+            backgroundColor: "#8CA9CF",
             "&:hover:not(:disabled)": {
-              transform: "scale(1.05)",
-              boxShadow: 4,
-            },
-            "&:active:not(:disabled)": {
-              transform: "scale(0.98)",
-            },
-            "&:disabled": {
-              opacity: 0.4,
+              backgroundColor: "#7c9ac2",
             },
           }}
-          aria-label="Submit word"
         >
-          <ArrowUpwardIcon fontSize="large" />
+          <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+            Play
+          </Box>
+          <ArrowForwardRoundedIcon sx={{ fontSize: 18 }} />
         </Button>
       </Box>
+
+      {helperText ? (
+        <Typography sx={{ fontSize: 11, color: tokens.inkMuted, mt: 1 }}>{helperText}</Typography>
+      ) : null}
     </Box>
   );
 }

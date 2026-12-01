@@ -1,25 +1,28 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { Box, Chip, Typography, Fade } from "@mui/material";
-import HistoryIcon from "@mui/icons-material/History";
+import { Box, Typography } from "@mui/material";
+import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
+import { display, mono, tokens } from "@/theme";
+
+interface HistoryListProps {
+  history: string[];
+  /** Optional control rendered at the far right of the header row. */
+  headerAction?: ReactNode;
+  /** "alternating" credits moves to the two players; "linear" labels rungs. */
+  layout?: "alternating" | "linear";
+  /** Player names for the two-player attribution. */
+  players?: [string, string];
+}
 
 /**
- * The played-words feed. role="log" announces moves streamed in from the
- * opponent; tabIndex lets keyboard users scroll a long game.
+ * The ladder feed. Every rung is its word in mono. A single text node keeps
+ * the word screen-reader friendly and selectable.
  */
 export default function HistoryList({
   history,
   headerAction,
-  layout = "alternating",
-}: {
-  history: string[];
-  /** Optional control rendered at the far right of the header row. */
-  headerAction?: ReactNode;
-  /** "alternating": chips zigzag left/right (two-player turns).
-   *  "linear": a plain top-to-bottom ladder (single player). */
-  layout?: "alternating" | "linear";
-}) {
+}: HistoryListProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -29,41 +32,96 @@ export default function HistoryList({
   }, [history]);
 
   return (
-    <Box sx={{ flexGrow: 1, overflow: "hidden", display: "flex", flexDirection: "column", mb: 3, minHeight: 0 }}>
+    <Box sx={{ flexGrow: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1, flexShrink: 0 }}>
-        <HistoryIcon fontSize="small" color="disabled" />
-        <Typography variant="body2" color="text.secondary">History</Typography>
-        {headerAction && <Box sx={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 1 }}>{headerAction}</Box>}
+        <HistoryRoundedIcon aria-hidden="true" sx={{ fontSize: 16, color: tokens.inkMuted }} />
+        <Typography
+          component="h2"
+          sx={{ fontFamily: mono, fontSize: 11, letterSpacing: "0.04em", color: tokens.inkSecondary, fontWeight: 500 }}
+        >
+          History
+        </Typography>
+        {headerAction ? (
+          <Box sx={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 0.5 }}>
+            {headerAction}
+          </Box>
+        ) : null}
       </Box>
+
       <Box
         ref={scrollRef}
         role="log"
         aria-label="Move history"
         tabIndex={0}
         sx={{
-          flexGrow: 1, overflowY: "auto", pr: 1,
-          display: "flex", flexDirection: "column", gap: 1,
+          flexGrow: 1,
           minHeight: 0,
+          overflowY: "auto",
+          pr: 0.5,
+          display: "flex",
+          flexDirection: "column",
+          gap: 0.25,
+          borderRadius: "8px",
+          "&:focus-visible": { outline: "2px solid " + tokens.primary, outlineOffset: 2 },
         }}
       >
-        {history.map((word, i) => (
-          <Fade in key={i}>
+        {history.map((word, i) => {
+          const latest = i === history.length - 1;
+          return (
             <Box
+              key={`${word}-${i}`}
               sx={{
                 display: "flex",
-                justifyContent:
-                  layout === "linear" ? "center" : i % 2 === 0 ? "flex-start" : "flex-end",
+                alignItems: "center",
+                minHeight: 40,
+                px: 0.5,
+                borderRadius: "6px",
+                backgroundColor: latest ? tokens.accentSoft : "transparent",
               }}
             >
-              <Chip
-                label={word.toUpperCase()}
-                variant={i === history.length - 1 ? "filled" : "outlined"}
-                color={layout === "linear" ? "secondary" : i % 2 === 0 ? "primary" : "secondary"}
-                sx={{ fontSize: "1.1rem", height: "2.25rem", fontWeight: 600 }}
-              />
+              <Box
+                sx={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  fontFamily: mono,
+                  fontSize: { xs: 17, sm: 19 },
+                  fontWeight: latest ? 700 : 500,
+                  letterSpacing: "0.13em",
+                  lineHeight: 1.2,
+                  px: 0.5,
+                  py: 0.25,
+                  color: tokens.ink,
+                }}
+              >
+                <Box component="span">{word.toUpperCase()}</Box>
+              </Box>
             </Box>
-          </Fade>
-        ))}
+          );
+        })}
+
+        {history.length <= 1 ? (
+          <Box
+            sx={{
+              flex: 1,
+              minHeight: 96,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 0.5,
+              px: 2,
+              py: 3,
+              textAlign: "center",
+            }}
+          >
+            <Typography sx={{ fontFamily: display, fontSize: 16, fontWeight: 500, color: tokens.inkSecondary }}>
+              No moves yet
+            </Typography>
+            <Typography sx={{ fontSize: 12, lineHeight: 1.5, color: tokens.inkMuted, maxWidth: "34ch" }}>
+              Your rungs land in this list
+            </Typography>
+          </Box>
+        ) : null}
       </Box>
     </Box>
   );

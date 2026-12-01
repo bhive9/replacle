@@ -2,23 +2,24 @@
 
 import React, { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Paper, Typography } from "@mui/material";
+import { Box, Paper, Typography } from "@mui/material";
 import { isOneLetterDifferent, checkGameOver, TURN_TIME_LIMIT } from "@/lib/game-logic";
-import TurnCountdown from "@/components/TurnCountdown";
 import GamePageContainer from "@/components/game/GamePageContainer";
 import GameHeader from "@/components/game/GameHeader";
 import WordDisplay from "@/components/game/WordDisplay";
 import HistoryList from "@/components/game/HistoryList";
 import WordInput from "@/components/game/WordInput";
 import GameOverScreen from "@/components/game/GameOverScreen";
+import PlayerTurnCard from "@/components/game/PlayerTurnCard";
+import RulesCard from "@/components/game/RulesCard";
+import { mono, tokens } from "@/theme";
 
 import { GameState } from "@/lib/game-state";
-
 
 function LocalGameInner() {
   const { gameId } = useParams();
   const router = useRouter();
-  
+
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [input, setInput] = useState("");
   const [dictionary, setDictionary] = useState<Set<string>>(new Set());
@@ -26,7 +27,6 @@ function LocalGameInner() {
   const [isLoading, setIsLoading] = useState(true);
   const startedRef = useRef(false);
 
-  // Load dictionary and starting words
   useEffect(() => {
     async function loadData() {
       try {
@@ -37,8 +37,13 @@ function LocalGameInner() {
         const dictText = await dictRes.text();
         const startText = await startRes.text();
 
-        setDictionary(new Set(dictText.split("\n").map(w => w.trim().toLowerCase())));
-        setStartingWords(startText.split("\n").map(w => w.trim().toLowerCase()).filter(w => w.length === 4));
+        setDictionary(new Set(dictText.split("\n").map((w) => w.trim().toLowerCase())));
+        setStartingWords(
+          startText
+            .split("\n")
+            .map((w) => w.trim().toLowerCase())
+            .filter((w) => w.length === 4)
+        );
       } catch (err) {
         console.error("Failed to load game data", err);
       }
@@ -46,26 +51,28 @@ function LocalGameInner() {
     loadData();
   }, []);
 
-  // Save game state to API
-  const saveGameState = useCallback(async (newState: GameState) => {
-    if (!gameId) return;
-    try {
-      await fetch(`/api/local/game/${gameId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newState),
-      });
-    } catch (err) {
-      console.error("Failed to save game", err);
-    }
-  }, [gameId]);
+  const saveGameState = useCallback(
+    async (newState: GameState) => {
+      if (!gameId) return;
+      try {
+        await fetch(`/api/local/game/${gameId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(newState),
+        });
+      } catch (err) {
+        console.error("Failed to save game", err);
+      }
+    },
+    [gameId]
+  );
 
   const startNewGame = useCallback(() => {
     if (!gameState || startingWords.length === 0) return;
-    
+
     const randomWord = startingWords[Math.floor(Math.random() * startingWords.length)];
     const now = Date.now();
-    
+
     const newState: GameState = {
       ...gameState,
       history: [randomWord],
@@ -77,21 +84,27 @@ function LocalGameInner() {
       timeRemaining: TURN_TIME_LIMIT,
       endReason: null,
     };
-    
+
     setGameState(newState);
     setInput("");
     saveGameState(newState);
   }, [gameState, startingWords, saveGameState]);
 
-  // Load game state
   useEffect(() => {
+    let cancelled = false;
     async function loadGame() {
       if (!gameId) return;
       try {
         const res = await fetch(`/api/local/game/${gameId}`);
         if (res.ok) {
           const data = await res.json();
-          setGameState(data.game);
+          if (cancelled) return;
+          setGameState((prev) => {
+            // A second in-flight fetch must not overwrite a game we already
+            // started from setup; that race left the board on "Starting…".
+            if (startedRef.current && data.game.status === "setup") return prev;
+            return data.game;
+          });
         } else if (res.status === 404) {
           router.push("/");
         } else {
@@ -102,13 +115,15 @@ function LocalGameInner() {
       } catch (err) {
         console.error("Failed to load game", err);
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     }
     loadGame();
+    return () => {
+      cancelled = true;
+    };
   }, [gameId, router]);
 
-  // Auto-start the game once state is loaded as setup and words are ready
   useEffect(() => {
     if (startedRef.current) return;
     if (!gameState || gameState.status !== "setup") return;
@@ -121,19 +136,19 @@ function LocalGameInner() {
 
   const turnStartTime = gameState?.turnStartTime ?? null;
 
-  // Serverless-free timeout: the countdown component calls back once at zero.
   const handleTimeout = useCallback(() => {
-    setGameState(s => {
-      if (!s || s.status !== "playing") return s;
-      return {
-        ...s,
-        status: "game_over",
-        winner: s.currentPlayer === 1 ? 2 : 1,
-        timeRemaining: 0,
-        endReason: "timeout",
-      };
-    });
-  }, []);
+    if (!gameState || gameState.status !== "playing") return;
+    const newState: GameState = {
+      ...gameState,
+      status: "game_over",
+      winner: gameState.currentPlayer === 1 ? 2 : 1,
+      timeRemaining: 0,
+      endReason: "timeout",
+      turnStartTime: null,
+    };
+    setGameState(newState);
+    saveGameState(newState);
+  }, [gameState, saveGameState]);
 
   const handleMove = useCallback(() => {
     if (!gameState || !input.trim()) return;
@@ -141,23 +156,23 @@ function LocalGameInner() {
     const word = input.trim().toLowerCase();
     const lastWord = gameState.history[gameState.history.length - 1];
     const fail = (message: string) => {
-      setGameState(s => (s ? { ...s, error: message } : s));
+      setGameState((s) => (s ? { ...s, error: message } : s));
     };
 
     if (word.length !== 4) {
-      fail("Word must be 4 letters long!");
+      fail("Word must be 4 letters long");
       return;
     }
     if (gameState.history.includes(word)) {
-      fail("Word already used!");
+      fail("Word already used");
       return;
     }
     if (!dictionary.has(word)) {
-      fail("That's not in my dictionary!");
+      fail("That's not in my dictionary");
       return;
     }
     if (!isOneLetterDifferent(lastWord, word)) {
-      fail("Must change exactly one letter!");
+      fail("Must change exactly one letter");
       return;
     }
 
@@ -185,7 +200,13 @@ function LocalGameInner() {
   if (isLoading) {
     return (
       <GamePageContainer>
-        <Typography variant="h3" color="secondary">Loading...</Typography>
+        <GameHeader modeLabel="Pass and play" onNewGame={() => {}} />
+        <Box sx={{ flex: 1, display: "grid", placeItems: "center" }} role="status">
+          <Box sx={{ textAlign: "center" }}>
+            <Typography sx={{ fontFamily: mono, fontSize: 11, color: tokens.inkMuted }}>Setting the table</Typography>
+            <Typography sx={{ mt: 1, fontSize: 14, color: tokens.inkSecondary }}>Loading the word list…</Typography>
+          </Box>
+        </Box>
       </GamePageContainer>
     );
   }
@@ -193,7 +214,10 @@ function LocalGameInner() {
   if (!gameState) {
     return (
       <GamePageContainer>
-        <Typography variant="h3" color="secondary">Game not found</Typography>
+        <GameHeader modeLabel="Pass and play" onNewGame={() => {}} />
+        <Box sx={{ flex: 1, display: "grid", placeItems: "center" }}>
+          <Typography sx={{ fontSize: 16, color: tokens.inkSecondary }}>Game not found.</Typography>
+        </Box>
       </GamePageContainer>
     );
   }
@@ -209,6 +233,7 @@ function LocalGameInner() {
         reason={gameState.endReason ?? null}
         totalWords={gameState.history.length}
         onPlayAgain={startNewGame}
+        history={gameState.history}
       />
     );
   }
@@ -216,56 +241,113 @@ function LocalGameInner() {
   if (gameState.status === "setup" || !gameState.history?.length) {
     return (
       <GamePageContainer>
-        <Typography variant="h3" color="secondary">Starting Game...</Typography>
+        <GameHeader onNewGame={startNewGame} modeLabel="Pass and play" />
+        <Box sx={{ flex: 1, display: "grid", placeItems: "center" }} role="status">
+          <Box sx={{ textAlign: "center" }}>
+            <Typography sx={{ fontFamily: mono, fontSize: 11, color: tokens.inkMuted }}>Setting the table</Typography>
+            <Typography sx={{ mt: 1, fontSize: 14, color: tokens.inkSecondary }}>Choosing a starting word…</Typography>
+          </Box>
+        </Box>
       </GamePageContainer>
     );
   }
 
   const currentWord = gameState.history[gameState.history.length - 1] ?? "";
+  const previousWord = gameState.history[gameState.history.length - 2];
   const currentPlayerName = gameState.currentPlayer === 1 ? gameState.player1Name : gameState.player2Name;
+  const players: [string, string] = [gameState.player1Name, gameState.player2Name];
 
   return (
     <GamePageContainer>
-      <GameHeader onNewGame={startNewGame} />
+      <GameHeader modeLabel="Pass and play" onNewGame={startNewGame} />
 
-      {/* Player Turn Indicator + Timer */}
-      <Paper
-        elevation={0}
+      <Box
         sx={{
-          p: 2, mb: 3, borderRadius: 4,
-          bgcolor: gameState.currentPlayer === 1 ? "primary.main" : "secondary.main",
-          color: "white",
-          transition: "all 0.3s ease",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          px: 3,
-          flexShrink: 0,
+          flex: 1,
+          minHeight: 0,
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1fr) 292px" },
+          gridTemplateAreas: {
+            xs: '"turn" "board" "rules"',
+            lg: '"board turn" "board rules"',
+          },
+          gridTemplateRows: { lg: "auto minmax(0, 1fr)" },
+          gap: 2.5,
+          pb: { xs: 3, lg: 2 },
         }}
       >
-        <Typography variant="h2" sx={{ m: 0, color: "inherit" }}>
-          {currentPlayerName}&apos;s Turn
-        </Typography>
-        <Typography variant="h3" sx={{ m: 0, color: "inherit", fontWeight: 700 }}>
-          <TurnCountdown
-            key={turnStartTime ?? "no-turn"}
+        <Paper
+          component="section"
+          aria-label="Ladder board"
+          sx={{
+            gridArea: "board",
+            minHeight: 0,
+            display: "flex",
+            flexDirection: "column",
+            borderRadius: "12px",
+            border: "1px solid " + tokens.hairline,
+            backgroundColor: tokens.surface,
+            overflow: "hidden",
+          }}
+        >
+          <Box
+            sx={{
+              px: { xs: 2, sm: 2.5 },
+              py: 2.25,
+              borderBottom: "1px solid " + tokens.hairline,
+              backgroundColor: tokens.hairline,
+              flexShrink: 0,
+            }}
+          >
+            <WordDisplay word={currentWord} previous={previousWord} />
+          </Box>
+
+          <Box sx={{ flex: 1, minHeight: { xs: 240, lg: 0 }, px: { xs: 2, sm: 2.5 }, py: 2, display: "flex", flexDirection: "column" }}>
+            <HistoryList
+              history={gameState.history}
+              layout="alternating"
+              players={players}
+              headerAction={
+                <Typography sx={{ fontFamily: mono, fontSize: 10, color: tokens.inkMuted }}>
+                  {gameState.history.length} {gameState.history.length === 1 ? "word" : "words"}
+                </Typography>
+              }
+            />
+          </Box>
+
+          <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 2, borderTop: "1px solid " + tokens.hairline, flexShrink: 0 }}>
+            <WordInput
+              value={input}
+              onChange={setInput}
+              onSubmit={handleMove}
+              error={gameState.error}
+              onClearError={() => setGameState((s) => (s ? { ...s, error: null } : s))}
+            />
+          </Box>
+        </Paper>
+
+        <Box sx={{ gridArea: "turn", minWidth: 0 }}>
+          <PlayerTurnCard
+            players={players}
+            currentPlayer={gameState.currentPlayer}
             turnStartTime={turnStartTime}
             onTimeout={handleTimeout}
+            note={`Pass the device to ${currentPlayerName}.`}
           />
-        </Typography>
-      </Paper>
+        </Box>
 
-      <WordDisplay word={currentWord} />
-
-      <HistoryList history={gameState.history} />
-
-      <WordInput
-        value={input}
-        onChange={setInput}
-        onSubmit={handleMove}
-        error={gameState.error}
-        onClearError={() => setGameState(s => (s ? { ...s, error: null } : s))}
-      />
+        <Box sx={{ gridArea: "rules", minWidth: 0 }}>
+          <RulesCard
+            title="Pass and play"
+            rules={[
+              "Change exactly one letter, then pass the device.",
+              "Make a real four-letter word with no repeats.",
+              "You have thirty seconds. Run out and the turn is lost.",
+            ]}
+            note="The changed letter is highlighted on the current word and every rung below"
+          />
+        </Box>
+      </Box>
     </GamePageContainer>
   );
 }

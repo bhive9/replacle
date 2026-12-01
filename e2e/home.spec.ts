@@ -5,7 +5,7 @@ test("user reaches the local game setup from the home page", async ({ page }) =>
 
   // Home renders both entry points
   await expect(page.getByRole("heading", { name: /replacle/i })).toBeVisible();
-  await page.getByRole("button", { name: /pass and play/i }).click();
+  await page.getByRole("link", { name: /pass and play/i }).click();
   await expect(page).toHaveURL(/\/game\/local\/join$/);
 
   // Start Game unlocks only when both player names are entered

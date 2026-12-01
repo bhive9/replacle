@@ -112,10 +112,10 @@ export async function submitMove(id: string, player: 1 | 2, word: string, dictio
     if (game.status !== "playing") return;
     if (game.currentPlayer !== player) throw new Error("It is not your turn");
     const w = word.trim().toLowerCase();
-    if (w.length !== 4) throw new Error("Word must be 4 letters long!");
-    if (game.history.includes(w)) throw new Error("Word already used!");
-    if (!dictionary.has(w)) throw new Error("That's not in my dictionary!");
-    if (!isOneLetterDifferent(game.history[game.history.length - 1], w)) throw new Error("Must change exactly one letter!");
+    if (w.length !== 4) throw new Error("Word must be 4 letters long");
+    if (game.history.includes(w)) throw new Error("Word already used");
+    if (!dictionary.has(w)) throw new Error("That's not in my dictionary");
+    if (!isOneLetterDifferent(game.history[game.history.length - 1], w)) throw new Error("Must change exactly one letter");
     game.history.push(w);
     const gameOver = checkGameOver(w, dictionary, game.history);
     game.currentPlayer = player === 1 ? 2 : 1;
