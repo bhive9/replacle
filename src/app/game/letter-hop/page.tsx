@@ -214,15 +214,20 @@ function SoloGameInner() {
                         borderRadius: "8px",
                         fontSize: 12,
                         fontWeight: 600,
-                        color: selected ? "#263D5B" : tokens.inkSecondary,
+                        color: tokens.inkSecondary,
                         backgroundColor: "transparent",
                         border: "none",
-                        "&:hover": { backgroundColor: "transparent", color: "#263D5B" },
-                        ...(selected && {
+                        WebkitTapHighlightColor: "transparent",
+                        // Styled from the aria-pressed attribute so a tap
+                        // reflects immediately on touch devices, without
+                        // waiting for a re-render to swap style classes.
+                        "&[aria-pressed='true']": {
+                          color: "#263D5B",
                           textDecoration: "underline",
                           textUnderlineOffset: 4,
                           textDecorationColor: "#263D5B",
-                        }),
+                        },
+                        "&:hover": { backgroundColor: "transparent", color: "#263D5B" },
                       }}
                     >
                       {d.charAt(0).toUpperCase() + d.slice(1)}
