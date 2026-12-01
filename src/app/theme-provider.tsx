@@ -1,16 +1,11 @@
 "use client";
 
-import { ThemeProvider, CssBaseline, useMediaQuery } from "@mui/material";
-import { useMemo } from "react";
+import { ThemeProvider, CssBaseline } from "@mui/material";
 import { makeTheme } from "@/theme";
 
-/**
- * Follows the system preference: the light paper canvas by default, the
- * charcoal canvas when the system asks for dark.
- */
+/** The app is light-only: one paper canvas for every viewer and device. */
 export default function ThemeRegistry({ children }: { children: React.ReactNode }) {
-  const prefersDark = useMediaQuery("(prefers-color-scheme: dark)", { noSsr: false });
-  const theme = useMemo(() => makeTheme(prefersDark ? "dark" : "light"), [prefersDark]);
+  const theme = makeTheme();
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />

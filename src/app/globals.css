@@ -37,42 +37,6 @@
   color-scheme: light;
 }
 
-/* Dark ramp: the charcoal canvas. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #111114;
-    --foreground: #f1f0eb;
-    --paper: #111114;
-    --surface: #1a1b1f;
-    --raised: #24252b;
-    --tile: #202127;
-    --tile-border: #3a3b42;
-    --ink: #f1f0eb;
-    --ink-secondary: #a9a8a1;
-    --ink-muted: #74736e;
-    --ink-disabled: rgba(241, 240, 235, 0.38);
-    --hairline: rgba(241, 240, 235, 0.10);
-    --hairline-strong: rgba(241, 240, 235, 0.22);
-    --primary: #8fa6c9;
-    --primary-deep: #a5b8d4;
-    --accent: #f2b63c;
-    --accent-deep: #c98f1f;
-    --accent-ink: #8fa6c9;
-    --accent-letter: #f2b63c;
-    --accent-soft: rgba(242, 182, 60, 0.14);
-    --accent-line: transparent;
-    --success: #6fa871;
-    --success-soft: rgba(111, 168, 113, 0.16);
-    --danger: #d9634e;
-    --danger-soft: rgba(217, 99, 78, 0.14);
-    --danger-text: #f0a08f;
-    --danger-line: rgba(217, 99, 78, 0.35);
-    --success-text: #a9cfaa;
-    --success-line: rgba(111, 168, 113, 0.35);
-    color-scheme: dark;
-  }
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -101,9 +65,6 @@ summary:focus-visible,
 [tabindex]:focus-visible {
   outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
-}
-
-@media (prefers-color-scheme: dark) {
 }
 
 @media (prefers-reduced-motion: reduce) {

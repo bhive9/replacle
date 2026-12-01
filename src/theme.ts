@@ -7,9 +7,8 @@ import { createTheme, Shadows } from "@mui/material/styles";
  * colour reserved for the changed letter, the target word and the current
  * turn. Depth comes from surface steps and hairlines, never shadows.
  *
- * Both a light and a dark canvas exist. Every token resolves through a CSS
- * variable defined in globals.css, so the same components render on the light
- * or the charcoal ramp depending on the system preference.
+ * The app is light-only. Every token resolves through a CSS variable defined
+ * in globals.css.
  */
 export const tokens = {
   // Canvas ramp
@@ -63,22 +62,9 @@ export const mono = monoFamily;
 
 // MUI needs concrete hex values in the palette (it derives hover and tint
 // colours from them), while the inline tokens above resolve through CSS
-// variables. These values mirror the two ramps in globals.css.
+// variables. These values mirror the light ramp in globals.css. The app is
+// light-only.
 const palettes = {
-  dark: {
-    primary: "#263D5A",
-    primaryDeep: "#1E2F49",
-    accent: "#F2B63C",
-    accentDeep: "#C98F1F",
-    success: "#6FA871",
-    danger: "#D9634E",
-    ink: "#F1F0EB",
-    inkSecondary: "#A9A8A1",
-    inkDisabled: "rgba(241, 240, 235, 0.38)",
-    inkOnInkSoft: "#A9CFAA",
-    paper: "#111114",
-    surface: "#1A1B1F",
-  },
   light: {
     primary: "#263D5A",
     primaryDeep: "#1E2F49",
@@ -95,13 +81,11 @@ const palettes = {
   },
 } as const;
 
-export type ThemeMode = keyof typeof palettes;
-
-export function makeTheme(mode: ThemeMode) {
-  const p = palettes[mode];
+export function makeTheme() {
+  const p = palettes.light;
   return createTheme({
   palette: {
-    mode,
+    mode: "light",
     primary: {
       main: p.primary,
       dark: p.primaryDeep,
@@ -238,8 +222,6 @@ export function makeTheme(mode: ThemeMode) {
   });
 }
 
-/** The dark theme, for callers that do not switch on the system preference. */
-export const replacleTheme = makeTheme("dark");
 
 /** Quiet, consistent focus ring for links and non-MUI elements. */
 export const focusRing = {
