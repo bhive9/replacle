@@ -42,9 +42,7 @@ export default function GameOverScreen({
   return (
     <GamePageContainer>
       <Box sx={{ display: "flex", alignItems: "center", py: 2, flexShrink: 0 }}>
-        <Link href="/" aria-label="Replacle home" style={{ textDecoration: "none" }}>
-          <Wordmark />
-        </Link>
+        <Wordmark />
       </Box>
 
       <Box
