@@ -97,7 +97,13 @@ describe("LetterHopPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Easy" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: /start over/i }));
-    await waitFor(() => expect(screen.getByText(/par [23]/i)).toBeInTheDocument());
+    // The fresh puzzle can show the same par text as the old one, so wait
+    // until the replayed move itself is gone from the ladder.
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole("log", { name: /move history/i })).queryByText(move.toUpperCase())
+      ).not.toBeInTheDocument()
+    );
     const history = await screen.findByRole("log", { name: /move history/i });
     expect(within(history).queryByText(move.toUpperCase())).not.toBeInTheDocument();
   });
