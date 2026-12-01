@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Replacle
 
-## Getting Started
+**Replacle** is a four-letter word ladder game. You're given a start word and a target word — reach the target by changing exactly one letter at a time, with every rung a real four-letter word:
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+COLD → CORD → CARD → WARD → WARM
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app runs three modes on the same ladder mechanic:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Mode | What it is |
+| --- | --- |
+| **Letter Hop** | Solo play. Every day-style puzzle asks "Can you go from COLD to WARM?" with a par to beat. Three difficulties, hints, and replaying an earlier rung rewinds the ladder. |
+| **Pass and play** | Two players share one device. Turn timer, alternating history — the start word sits centred, player 1's rungs on the left, player 2's on the right. Run out the 30-second clock and your opponent wins. |
+| **Play remote** | Two players, two devices. One creates a room, shares the code or invite link, and the ladder syncs live while each player takes their turn. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Screenshots
 
-## Learn More
+| | |
+| --- | --- |
+| ![Home](docs/screenshots/home.png) | ![Letter Hop](docs/screenshots/letter-hop.png) |
+| **Home** — pick a mode | **Letter Hop** — solo puzzle with par, hints and move history |
+| ![Pass and play](docs/screenshots/pass-and-play.png) | ![Play remote](docs/screenshots/remote.png) |
+| **Pass and play** — shared device, turn clock, alternating history | **Play remote** — room-based versus with live sync |
 
-To learn more about Next.js, take a look at the following resources:
+## Getting started
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm install
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open [http://localhost:3000](http://localhost:3000).
 
-## Deploy on Vercel
+Word data (dictionary and starting words) ships in `public/data/`, so no external services are needed to play locally.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Scripts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Development server (Turbopack) |
+| `npm run build` / `npm start` | Production build and serve |
+| `npm run lint` | ESLint |
+| `npm test` | Jest unit/component tests |
+| `npm run test:e2e` | Playwright end-to-end tests |
+
+## Tech
+
+- [Next.js](https://nextjs.org) (App Router, Turbopack) + React 19
+- [MUI](https://mui.com) with a custom light-only design system (navy primary, flat letter tiles, hairline surfaces) — tokens live in `src/theme.ts` and `src/app/globals.css`
+- Jest + React Testing Library for unit/component tests, Playwright for e2e
+- Remote games sync through a server-side game store exposed over Next.js route handlers (`src/app/api/remote/...`); local games persist state server-side too (`src/app/api/local/...`)
+
+## Project layout
+
+```
+src/app/            Routes: home, letter-hop, local & remote games, APIs
+src/components/     Game board, tiles, history, input, header, brand
+src/hooks/          Solo and remote game state
+src/lib/            Game rules, puzzle generation, word diffing
+__tests__/          Jest suites
+e2e/                Playwright specs
+```
