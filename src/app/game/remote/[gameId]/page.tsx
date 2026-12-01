@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, Suspense } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Alert, Box, Paper, Skeleton, Typography } from "@mui/material";
+import { Alert, Box, Button, Skeleton, Typography } from "@mui/material";
+import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import { useRemoteGameStream } from "@/hooks/useRemoteGameStream";
 import GamePageContainer from "@/components/game/GamePageContainer";
 import GameHeader from "@/components/game/GameHeader";
@@ -10,14 +11,14 @@ import WordDisplay from "@/components/game/WordDisplay";
 import HistoryList from "@/components/game/HistoryList";
 import WordInput from "@/components/game/WordInput";
 import GameOverScreen from "@/components/game/GameOverScreen";
-import PlayerTurnCard from "@/components/game/PlayerTurnCard";
+import TurnCountdown from "@/components/TurnCountdown";
 import RulesCard from "@/components/game/RulesCard";
 import { mono, tokens } from "@/theme";
 
 function LoadingBoard({ message }: { message: string }) {
   return (
     <GamePageContainer>
-      <GameHeader modeLabel="Remote game" onNewGame={() => {}} newGameDisabled />
+      <GameHeader onNewGame={() => {}} showHome={false} showNewGame={false} />
       <Box sx={{ flex: 1, display: "grid", placeItems: "center" }} role="status">
         <Box sx={{ textAlign: "center" }}>
           <Box sx={{ display: "flex", gap: 0.5, justifyContent: "center", mb: 2 }}>
@@ -71,7 +72,7 @@ function RemoteGameInner() {
     if (streamError) {
       return (
         <GamePageContainer>
-          <GameHeader modeLabel="Remote game" onNewGame={() => {}} newGameDisabled />
+          <GameHeader onNewGame={() => {}} showHome={false} showNewGame={false} />
           <Box sx={{ flex: 1, display: "grid", placeItems: "center", py: 4 }}>
             <Alert severity="error" sx={{ maxWidth: 480 }}>
               {streamError}
@@ -120,7 +121,7 @@ function RemoteGameInner() {
 
   return (
     <GamePageContainer>
-      <GameHeader modeLabel="Remote game" onNewGame={() => void action("restart")} newGameDisabled={busy} />
+      <GameHeader onNewGame={() => void action("restart")} showHome={false} showNewGame={false} />
 
       {streamError ? (
         <Alert severity="warning" sx={{ mb: 2, flexShrink: 0, fontSize: 13 }}>
@@ -132,57 +133,139 @@ function RemoteGameInner() {
         sx={{
           flex: 1,
           minHeight: 0,
-          display: "grid",
-          gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1fr) 292px" },
-          gridTemplateAreas: {
-            xs: '"turn" "board" "rules"',
-            lg: '"board turn" "board rules"',
-          },
-          gridTemplateRows: { lg: "auto minmax(0, 1fr)" },
-          gap: 2.5,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
           pb: { xs: 3, lg: 2 },
         }}
       >
-        <Paper
+        <Box
           component="section"
-          aria-label="Remote ladder board"
+          aria-label="Ladder board"
           sx={{
-            gridArea: "board",
+            width: "100%",
+            maxWidth: 720,
             minHeight: 0,
             display: "flex",
             flexDirection: "column",
-            borderRadius: "12px",
-            border: "1px solid " + tokens.hairline,
-            backgroundColor: tokens.surface,
-            overflow: "hidden",
           }}
         >
-          <Box
-            sx={{
-              px: { xs: 2, sm: 2.5 },
-              py: 2.25,
-              borderBottom: "1px solid " + tokens.hairline,
-              backgroundColor: tokens.hairline,
-              flexShrink: 0,
-            }}
-          >
-            <WordDisplay word={currentWord} previous={previousWord} />
+          <Box sx={{ pt: 1, flexShrink: 0 }}>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 1.5,
+                flexWrap: "wrap",
+              }}
+            >
+              <Box
+                role="group"
+                aria-label={`Turn: ${currentPlayerName} to move`}
+                sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}
+              >
+                <Typography
+                  sx={{
+                    fontFamily: mono,
+                    fontSize: 10,
+                    fontWeight: 600,
+                    letterSpacing: "0.05em",
+                    textTransform: "uppercase",
+                    color: tokens.inkMuted,
+                    flexShrink: 0,
+                  }}
+                >
+                  Now playing
+                </Typography>
+                <Typography
+                  sx={{
+                    fontSize: 14,
+                    fontWeight: 600,
+                    color: "#263D5B",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {timedOut ? "Time is up" : isMyTurn ? `${currentPlayerName} (you)` : currentPlayerName}
+                </Typography>
+              </Box>
+
+              <Button
+                onClick={() => void action("restart")}
+                disabled={busy}
+                aria-label="New game"
+                variant="outlined"
+                startIcon={<RefreshRoundedIcon sx={{ fontSize: "18px !important" }} />}
+                sx={{
+                  minHeight: 36,
+                  px: { xs: 1, sm: 1.5 },
+                  fontSize: 12,
+                  "& .MuiButton-startIcon": { ml: 0, mr: 0 },
+                  "@media (min-width:480px)": {
+                    "& .MuiButton-startIcon": { mr: "6px" },
+                  },
+                }}
+              >
+                <Box
+                  component="span"
+                  sx={{ display: "none", "@media (min-width:480px)": { display: "inline" } }}
+                >
+                  New game
+                </Box>
+              </Button>
+            </Box>
+
+            <Box aria-hidden="true" sx={{ height: "1px", backgroundColor: tokens.hairline, my: 1.5 }} />
+
+            <Box sx={{ display: "flex", justifyContent: "center" }}>
+              <Box sx={{ width: 240 }}>
+                <TurnCountdown
+                  key={game.turnStartTime ?? "no-turn"}
+                  turnStartTime={game.turnStartTime}
+                  tickMs={250}
+                  rounding="ceil"
+                  onTimeout={() => setTimedOutForTurn(game.turnStartTime)}
+                  compact
+                  showBar
+                />
+              </Box>
+            </Box>
           </Box>
 
-          <Box sx={{ flex: 1, minHeight: { xs: 240, lg: 0 }, px: { xs: 2, sm: 2.5 }, py: 2, display: "flex", flexDirection: "column" }}>
+          <Box sx={{ px: { xs: 0, sm: 1 }, py: 2.25, flexShrink: 0 }}>
+            <WordDisplay word={currentWord} previous={previousWord} highlightChanged={false} size="md" />
+          </Box>
+
+          <Box sx={{ flex: 1, minHeight: { xs: 140, lg: 0 }, py: 2, display: "flex", flexDirection: "column" }}>
             <HistoryList
               history={game.history}
-              layout="alternating"
               players={players}
               headerAction={
-                <Typography sx={{ fontFamily: mono, fontSize: 10, color: tokens.inkMuted }}>
-                  {game.history.length} {game.history.length === 1 ? "word" : "words"}
-                </Typography>
+                <Box
+                  sx={{
+                    px: 1,
+                    py: 0.4,
+                    borderRadius: "6px",
+                    fontFamily: mono,
+                    fontSize: 10,
+                    fontWeight: 600,
+                    letterSpacing: "0.05em",
+                    textTransform: "uppercase",
+                    backgroundColor: "#5B2A26",
+                    color: "#ffffff",
+                    whiteSpace: "nowrap",
+                    lineHeight: 1.4,
+                  }}
+                >
+                  Moves {game.history.length - 1}
+                </Box>
               }
             />
           </Box>
 
-          <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 2, borderTop: "1px solid " + tokens.hairline, flexShrink: 0 }}>
+          <Box sx={{ py: 2, borderTop: "1px solid " + tokens.hairline, flexShrink: 0 }}>
             <WordInput
               value={input}
               onChange={(value) => {
@@ -193,33 +276,24 @@ function RemoteGameInner() {
               disabled={!isMyTurn || busy}
               error={actionError || null}
               onClearError={() => setActionError("")}
-              helperText={busy ? "Sending your move…" : turnNote}
+              helperText={busy ? "Sending your move\u2026" : turnNote}
             />
           </Box>
-        </Paper>
-
-        <Box sx={{ gridArea: "turn", minWidth: 0 }}>
-          <PlayerTurnCard
-            players={players}
-            currentPlayer={game.currentPlayer}
-            turnStartTime={game.turnStartTime}
-            tickMs={250}
-            rounding="ceil"
-            onTimeout={() => setTimedOutForTurn(game.turnStartTime)}
-            note={turnNote}
-            viewer={player}
-          />
         </Box>
 
-        <Box sx={{ gridArea: "rules", minWidth: 0 }}>
+        <Box
+          component="section"
+          aria-label="Instructions"
+          sx={{ width: "100%", maxWidth: 720, mt: 3 }}
+        >
           <RulesCard
-            title="Remote play"
+            title="Instructions"
             rules={[
               "Change exactly one letter on your turn.",
               "Make a real four-letter word with no repeats.",
               "Thirty seconds a turn. The board updates live.",
             ]}
-            note={`Room ${String(gameId).toUpperCase()} · you are Player ${player}. Keep this tab open.`}
+            note={`Room ${String(gameId).toUpperCase()} \u00b7 you are Player ${player}. Keep this tab open.`}
           />
         </Box>
       </Box>

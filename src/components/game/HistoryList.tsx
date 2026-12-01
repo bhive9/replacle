@@ -22,8 +22,13 @@ interface HistoryListProps {
 export default function HistoryList({
   history,
   headerAction,
+  players,
 }: HistoryListProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  // With two players, rungs alternate sides: the start word sits centred, then
+  // player 1's moves left and player 2's moves right.
+  const alternate = players !== undefined;
+  const sideFor = (i: number) => (i === 0 ? "center" : (i - 1) % 2 === 0 ? "left" : "right");
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -73,10 +78,16 @@ export default function HistoryList({
               sx={{
                 display: "flex",
                 alignItems: "center",
+                justifyContent:
+                  alternate && sideFor(i) === "right"
+                    ? "flex-end"
+                    : alternate && sideFor(i) === "center"
+                      ? "center"
+                      : "flex-start",
+                width: "100%",
                 minHeight: 40,
                 px: 0.5,
                 borderRadius: "6px",
-                backgroundColor: latest ? tokens.accentSoft : "transparent",
               }}
             >
               <Box

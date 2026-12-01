@@ -16,6 +16,8 @@ interface TurnCountdownProps {
   suffix?: string;
   /** Draw the draining turn bar under the number. */
   showBar?: boolean;
+  /** Small inline number for toolbar rows. */
+  compact?: boolean;
 }
 
 function remainingFor(turnStartTime: number, rounding: "floor" | "ceil"): number {
@@ -36,6 +38,7 @@ export default function TurnCountdown({
   onTimeout,
   suffix = "s",
   showBar = false,
+  compact = false,
 }: TurnCountdownProps) {
   const [remaining, setRemaining] = useState(() =>
     turnStartTime === null ? TURN_TIME_LIMIT : remainingFor(turnStartTime, rounding)
@@ -72,7 +75,7 @@ export default function TurnCountdown({
         sx={{
           display: "inline-block",
           fontFamily: mono,
-          fontSize: { xs: 28, sm: 34 },
+          fontSize: compact ? 13 : { xs: 28, sm: 34 },
           fontWeight: 600,
           lineHeight: 1,
           fontVariantNumeric: "tabular-nums",

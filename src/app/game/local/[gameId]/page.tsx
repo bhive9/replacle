@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Box, Paper, Typography } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
+import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import { isOneLetterDifferent, checkGameOver, TURN_TIME_LIMIT } from "@/lib/game-logic";
 import GamePageContainer from "@/components/game/GamePageContainer";
 import GameHeader from "@/components/game/GameHeader";
@@ -10,8 +11,8 @@ import WordDisplay from "@/components/game/WordDisplay";
 import HistoryList from "@/components/game/HistoryList";
 import WordInput from "@/components/game/WordInput";
 import GameOverScreen from "@/components/game/GameOverScreen";
-import PlayerTurnCard from "@/components/game/PlayerTurnCard";
 import RulesCard from "@/components/game/RulesCard";
+import TurnCountdown from "@/components/TurnCountdown";
 import { mono, tokens } from "@/theme";
 
 import { GameState } from "@/lib/game-state";
@@ -200,7 +201,7 @@ function LocalGameInner() {
   if (isLoading) {
     return (
       <GamePageContainer>
-        <GameHeader modeLabel="Pass and play" onNewGame={() => {}} />
+        <GameHeader onNewGame={() => {}} showHome={false} showNewGame={false} />
         <Box sx={{ flex: 1, display: "grid", placeItems: "center" }} role="status">
           <Box sx={{ textAlign: "center" }}>
             <Typography sx={{ fontFamily: mono, fontSize: 11, color: tokens.inkMuted }}>Setting the table</Typography>
@@ -214,7 +215,7 @@ function LocalGameInner() {
   if (!gameState) {
     return (
       <GamePageContainer>
-        <GameHeader modeLabel="Pass and play" onNewGame={() => {}} />
+        <GameHeader onNewGame={() => {}} showHome={false} showNewGame={false} />
         <Box sx={{ flex: 1, display: "grid", placeItems: "center" }}>
           <Typography sx={{ fontSize: 16, color: tokens.inkSecondary }}>Game not found.</Typography>
         </Box>
@@ -241,7 +242,7 @@ function LocalGameInner() {
   if (gameState.status === "setup" || !gameState.history?.length) {
     return (
       <GamePageContainer>
-        <GameHeader onNewGame={startNewGame} modeLabel="Pass and play" />
+        <GameHeader onNewGame={startNewGame} showHome={false} showNewGame={false} />
         <Box sx={{ flex: 1, display: "grid", placeItems: "center" }} role="status">
           <Box sx={{ textAlign: "center" }}>
             <Typography sx={{ fontFamily: mono, fontSize: 11, color: tokens.inkMuted }}>Setting the table</Typography>
@@ -259,92 +260,165 @@ function LocalGameInner() {
 
   return (
     <GamePageContainer>
-      <GameHeader modeLabel="Pass and play" onNewGame={startNewGame} />
+      <GameHeader onNewGame={startNewGame} showHome={false} showNewGame={false} />
 
       <Box
         sx={{
           flex: 1,
           minHeight: 0,
-          display: "grid",
-          gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1fr) 292px" },
-          gridTemplateAreas: {
-            xs: '"turn" "board" "rules"',
-            lg: '"board turn" "board rules"',
-          },
-          gridTemplateRows: { lg: "auto minmax(0, 1fr)" },
-          gap: 2.5,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
           pb: { xs: 3, lg: 2 },
         }}
       >
-        <Paper
+        <Box
           component="section"
           aria-label="Ladder board"
           sx={{
-            gridArea: "board",
+            width: "100%",
+            maxWidth: 720,
             minHeight: 0,
             display: "flex",
             flexDirection: "column",
-            borderRadius: "12px",
-            border: "1px solid " + tokens.hairline,
-            backgroundColor: tokens.surface,
-            overflow: "hidden",
           }}
         >
-          <Box
-            sx={{
-              px: { xs: 2, sm: 2.5 },
-              py: 2.25,
-              borderBottom: "1px solid " + tokens.hairline,
-              backgroundColor: tokens.hairline,
-              flexShrink: 0,
-            }}
-          >
-            <WordDisplay word={currentWord} previous={previousWord} />
+          <Box sx={{ pt: 1, flexShrink: 0 }}>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 1.5,
+                flexWrap: "wrap",
+              }}
+            >
+              <Box
+                role="group"
+                aria-label={`Turn: ${currentPlayerName} to move`}
+                sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}
+              >
+                <Typography
+                  sx={{
+                    fontFamily: mono,
+                    fontSize: 10,
+                    fontWeight: 600,
+                    letterSpacing: "0.05em",
+                    textTransform: "uppercase",
+                    color: tokens.inkMuted,
+                    flexShrink: 0,
+                  }}
+                >
+                  Now playing
+                </Typography>
+                <Typography
+                  sx={{
+                    fontSize: 14,
+                    fontWeight: 600,
+                    color: "#263D5B",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {currentPlayerName}
+                </Typography>
+              </Box>
+
+              <Button
+                onClick={startNewGame}
+                aria-label="New game"
+                variant="outlined"
+                startIcon={<RefreshRoundedIcon sx={{ fontSize: "18px !important" }} />}
+                sx={{
+                  minHeight: 36,
+                  px: { xs: 1, sm: 1.5 },
+                  fontSize: 12,
+                  "& .MuiButton-startIcon": { ml: 0, mr: 0 },
+                  "@media (min-width:480px)": {
+                    "& .MuiButton-startIcon": { mr: "6px" },
+                  },
+                }}
+              >
+                <Box
+                  component="span"
+                  sx={{ display: "none", "@media (min-width:480px)": { display: "inline" } }}
+                >
+                  New game
+                </Box>
+              </Button>
+            </Box>
+
+            <Box aria-hidden="true" sx={{ height: "1px", backgroundColor: tokens.hairline, my: 1.5 }} />
+
+            <Box sx={{ display: "flex", justifyContent: "center" }}>
+              <Box sx={{ width: 240 }}>
+                <TurnCountdown
+                  key={turnStartTime ?? "no-turn"}
+                  turnStartTime={turnStartTime}
+                  onTimeout={handleTimeout}
+                  compact
+                  showBar
+                />
+              </Box>
+            </Box>
           </Box>
 
-          <Box sx={{ flex: 1, minHeight: { xs: 240, lg: 0 }, px: { xs: 2, sm: 2.5 }, py: 2, display: "flex", flexDirection: "column" }}>
+          <Box sx={{ px: { xs: 0, sm: 1 }, py: 2.25, flexShrink: 0 }}>
+            <WordDisplay word={currentWord} previous={previousWord} highlightChanged={false} size="md" />
+          </Box>
+
+          <Box sx={{ flex: 1, minHeight: { xs: 140, lg: 0 }, py: 2, display: "flex", flexDirection: "column" }}>
             <HistoryList
               history={gameState.history}
-              layout="alternating"
               players={players}
               headerAction={
-                <Typography sx={{ fontFamily: mono, fontSize: 10, color: tokens.inkMuted }}>
-                  {gameState.history.length} {gameState.history.length === 1 ? "word" : "words"}
-                </Typography>
+                <Box
+                  sx={{
+                    px: 1,
+                    py: 0.4,
+                    borderRadius: "6px",
+                    fontFamily: mono,
+                    fontSize: 10,
+                    fontWeight: 600,
+                    letterSpacing: "0.05em",
+                    textTransform: "uppercase",
+                    backgroundColor: "#5B2A26",
+                    color: "#ffffff",
+                    whiteSpace: "nowrap",
+                    lineHeight: 1.4,
+                  }}
+                >
+                  Moves {gameState.history.length - 1}
+                </Box>
               }
             />
           </Box>
 
-          <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 2, borderTop: "1px solid " + tokens.hairline, flexShrink: 0 }}>
+          <Box sx={{ py: 2, borderTop: "1px solid " + tokens.hairline, flexShrink: 0 }}>
             <WordInput
               value={input}
               onChange={setInput}
               onSubmit={handleMove}
               error={gameState.error}
               onClearError={() => setGameState((s) => (s ? { ...s, error: null } : s))}
+              helperText=""
             />
           </Box>
-        </Paper>
-
-        <Box sx={{ gridArea: "turn", minWidth: 0 }}>
-          <PlayerTurnCard
-            players={players}
-            currentPlayer={gameState.currentPlayer}
-            turnStartTime={turnStartTime}
-            onTimeout={handleTimeout}
-            note={`Pass the device to ${currentPlayerName}.`}
-          />
         </Box>
 
-        <Box sx={{ gridArea: "rules", minWidth: 0 }}>
+        <Box
+          component="section"
+          aria-label="Instructions"
+          sx={{ width: "100%", maxWidth: 720, mt: 3 }}
+        >
           <RulesCard
-            title="Pass and play"
+            title="Instructions"
             rules={[
               "Change exactly one letter, then pass the device.",
               "Make a real four-letter word with no repeats.",
-              "You have thirty seconds. Run out and the turn is lost.",
+              "Thirty seconds a turn. Run out and the turn is lost.",
             ]}
-            note="The changed letter is highlighted on the current word and every rung below"
           />
         </Box>
       </Box>
