@@ -7,6 +7,8 @@ import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import PageShell from "@/components/ui/PageShell";
 import LadderPath from "@/components/game/LadderPath";
+import ShareButton from "@/components/game/ShareButton";
+import { buildSoloShareText } from "@/lib/share-result";
 import { display, mono, tokens } from "@/theme";
 
 interface SoloWinScreenProps {
@@ -125,6 +127,13 @@ export default function SoloWinScreen({
                 >
                   New puzzle
                 </Button>
+                {history && history.length > 1 ? (
+                  <ShareButton
+                    getText={() =>
+                      buildSoloShareText({ history, par, hintsUsed })
+                    }
+                  />
+                ) : null}
                 <Button component={Link} href="/" variant="outlined" size="large">
                   Home
                 </Button>

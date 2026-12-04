@@ -7,6 +7,8 @@ import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import GamePageContainer from "@/components/game/GamePageContainer";
 import LadderPath from "@/components/game/LadderPath";
 import Wordmark from "@/components/brand/Wordmark";
+import ShareButton from "@/components/game/ShareButton";
+import { buildVersusShareText } from "@/lib/share-result";
 import { display, mono, tokens } from "@/theme";
 
 interface GameOverScreenProps {
@@ -106,6 +108,13 @@ export default function GameOverScreen({
             >
               Play again
             </Button>
+            {history && history.length > 1 ? (
+              <ShareButton
+                getText={() =>
+                  buildVersusShareText({ history, winnerName, loserName })
+                }
+              />
+            ) : null}
             <Button component={Link} href="/" variant="outlined" size="large">
               Home
             </Button>
