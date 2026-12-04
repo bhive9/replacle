@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/react";
 import { Libre_Franklin } from "next/font/google";
 import ThemeRegistry from "./theme-provider";
@@ -36,17 +36,23 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   icons: {
     icon: [
-      { url: "/logo.png", type: "image/png" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
       { url: "/favicon.ico" },
     ],
-    shortcut: "/logo.png",
-    apple: "/logo.png",
+    shortcut: "/icon-192.png",
+    apple: "/apple-touch-icon.png",
   },
   openGraph: {
     title: SITE_NAME,
     description: copy.socialDescription,
     images: [ogImage],
   },
+};
+
+// Light-only app: the browser/OS chrome matches the paper background.
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
