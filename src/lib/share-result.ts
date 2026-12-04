@@ -53,3 +53,33 @@ export function buildVersusShareText({
     SITE_URL,
   ].join("\n");
 }
+
+export function buildDailyShareText({
+  dayNumber,
+  history,
+  par,
+  hintsUsed = 0,
+  streak = 0,
+}: LadderShareInput & {
+  dayNumber: number;
+  par: number;
+  hintsUsed?: number;
+  streak?: number;
+}): string {
+  const moves = Math.max(history.length - 1, 0);
+  const start = history[0] ?? "";
+  const target = history[history.length - 1] ?? "";
+  const summary = [
+    `${start.toUpperCase()} to ${target.toUpperCase()} in ${moves} moves (par ${par})`,
+    hintsUsed ? "with help" : null,
+    streak >= 2 ? `\u{1F525} ${streak}-day streak` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  return [
+    `Replacle Daily #${dayNumber}`,
+    summary,
+    ...ladderGrid(history),
+    SITE_URL,
+  ].join("\n");
+}

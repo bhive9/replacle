@@ -22,6 +22,10 @@ interface SoloWinScreenProps {
   onPlayAgain: () => void;
   /** Optional solved ladder, so the result shows the run. */
   history?: string[];
+  /** Label for the primary action when "New puzzle" is not the move (daily replay). */
+  againLabel?: string;
+  /** Overrides the default solo share text (the daily screen passes its own). */
+  shareText?: () => string;
 }
 
 export default function SoloWinScreen({
@@ -31,6 +35,8 @@ export default function SoloWinScreen({
   hintsUsed,
   onPlayAgain,
   history,
+  againLabel = "New puzzle",
+  shareText,
 }: SoloWinScreenProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -125,12 +131,14 @@ export default function SoloWinScreen({
                   onClick={onPlayAgain}
                   startIcon={<RefreshRoundedIcon sx={{ fontSize: "18px !important" }} />}
                 >
-                  New puzzle
+                  {againLabel}
                 </Button>
                 {history && history.length > 1 ? (
                   <ShareButton
                     getText={() =>
-                      buildSoloShareText({ history, par, hintsUsed })
+                      shareText
+                        ? shareText()
+                        : buildSoloShareText({ history, par, hintsUsed })
                     }
                   />
                 ) : null}

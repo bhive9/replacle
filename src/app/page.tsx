@@ -132,11 +132,18 @@ export default function HomePage() {
               >
                 Single player
               </Typography>
-              <ModeCard
-                title="Letter Hop"
-                description="Reach your target one letter at a time."
-                href="/game/letter-hop"
-              />
+              <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                <ModeCard
+                  title="Daily ladder"
+                  description="One puzzle a day, same for everyone. Keep the streak."
+                  href="/game/daily"
+                />
+                <ModeCard
+                  title="Letter Hop"
+                  description="Reach your target one letter at a time."
+                  href="/game/letter-hop"
+                />
+              </Box>
 
               <Typography
                 sx={{

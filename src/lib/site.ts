@@ -7,6 +7,6 @@
  * domain is known; it must have no trailing slash.
  */
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://replacle.app";
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://replacle.vercel.app";
 
 export const SITE_NAME = "Replacle";
