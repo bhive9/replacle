@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Libre_Franklin } from "next/font/google";
 import ThemeRegistry from "./theme-provider";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // Libre Franklin carries headlines and UI alike, so both variables point at
@@ -15,10 +16,14 @@ const franklin = Libre_Franklin({
 
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://replacle.app"),
-  title: "Replacle, a four-letter word ladder",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Replacle, a four-letter word ladder game",
+    template: "%s — Replacle",
+  },
   description:
     "Change one letter, make a real four-letter word, and keep the ladder going. Play solo or against a friend.",
+  alternates: { canonical: "/" },
   icons: {
     icon: [
       { url: "/logo.png", type: "image/png" },
@@ -28,7 +33,7 @@ export const metadata: Metadata = {
     apple: "/logo.png",
   },
   openGraph: {
-    title: "Replacle",
+    title: SITE_NAME,
     description:
       "Change one letter, make a real four-letter word, and keep the ladder going.",
     images: [{ url: "/logo.png" }],
