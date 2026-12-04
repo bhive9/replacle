@@ -11,13 +11,13 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  Skeleton,
   Typography,
 } from "@mui/material";
 import LightbulbRoundedIcon from "@mui/icons-material/LightbulbRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import GamePageContainer from "@/components/game/GamePageContainer";
 import GameHeader from "@/components/game/GameHeader";
+import BoardSkeleton from "@/components/game/BoardSkeleton";
 import HistoryList from "@/components/game/HistoryList";
 import WordInput from "@/components/game/WordInput";
 import SoloWinScreen from "@/components/game/SoloWinScreen";
@@ -42,45 +42,6 @@ const visuallyHidden = {
   clipPath: "inset(50%)",
   whiteSpace: "nowrap",
 } as const;
-
-/** Loading placeholder shaped like the puzzle board. */
-function PuzzleSkeleton() {
-  return (
-    <Box role="status" sx={{ flex: 1, display: "flex", alignItems: "flex-start", justifyContent: "center", py: 2 }}>
-      <Box
-        sx={{
-          width: "100%",
-          maxWidth: 720,
-          py: { xs: 3, sm: 4 },
-          display: "flex",
-          flexDirection: "column",
-          gap: 2,
-          alignItems: "center",
-        }}
-      >
-        <Skeleton variant="text" width="38%" height={20} />
-        <Box sx={{ display: "flex", gap: 0.25 }}>
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton
-              key={i}
-              data-testid="skeleton-tile"
-              variant="rectangular"
-              sx={{ width: "1.75rem", height: "2rem", borderRadius: "6px" }}
-            />
-          ))}
-        </Box>
-        <Box sx={{ display: "flex", gap: 0.5 }}>
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} data-testid="skeleton-tile" variant="rectangular" sx={{ width: "3.5rem", height: "4.5rem", borderRadius: "8px" }} />
-          ))}
-        </Box>
-        <Typography variant="caption" sx={visuallyHidden}>
-          Shuffling a puzzle...
-        </Typography>
-      </Box>
-    </Box>
-  );
-}
 
 function SoloGameInner() {
   const [dictionary, setDictionary] = useState<Set<string>>(new Set());
@@ -149,7 +110,7 @@ function SoloGameInner() {
     return (
       <GamePageContainer>
         <GameHeader modeLabel="Letter Hop" onNewGame={() => newGame(difficulty)} />
-        <PuzzleSkeleton />
+        <BoardSkeleton />
       </GamePageContainer>
     );
   }
