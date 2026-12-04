@@ -18,7 +18,7 @@ const RUN_KEY = "replacle:daily-run";
  * The daily ladder: the same puzzle for everyone that day, in-progress run
  * persisted per device, and the streak recorded exactly once per day.
  */
-export function useDailyGame(ready: boolean, dictionary: Set<string>, answerPool: Iterable<string> = dictionary) {
+export function useDailyGame(ready: boolean, dictionary: Set<string>, answerPool: Set<string> = dictionary) {
   const [puzzle, setPuzzle] = useState<DailyPuzzle | null>(null);
   const [history, setHistory] = useState<string[]>([]);
   const [status, setStatus] = useState<DailyStatus>("loading");
@@ -29,9 +29,9 @@ export function useDailyGame(ready: boolean, dictionary: Set<string>, answerPool
   const [lastRewind, setLastRewind] = useState<{ word: string; discarded: number } | null>(null);
 
   const begin = useCallback(
-    (dictionary: Set<string>, answerPool: Iterable<string>) => {
+    (dictionary: Set<string>, answerPool: Set<string>) => {
       const today = dateKey();
-      const daily = getDailyPuzzle(dictionary, answerPool);
+      const daily = getDailyPuzzle(answerPool);
       setStreak(loadStreak());
       setPuzzle(daily);
 
@@ -130,7 +130,7 @@ export function useDailyGame(ready: boolean, dictionary: Set<string>, answerPool
 
   const hint = useCallback(() => {
     if (status !== "playing" || !puzzle || history.length === 0) return;
-    const path = shortestPath(history[history.length - 1], puzzle.target, dictionary);
+    const path = shortestPath(history[history.length - 1], puzzle.target, answerPool);
     if (!path || path.length < 2) return;
     play(path[1]);
     const nextHints = hintsUsed + 1;
@@ -158,7 +158,7 @@ export function useDailyGame(ready: boolean, dictionary: Set<string>, answerPool
         // Ignore malformed saves.
       }
     }
-  }, [status, puzzle, history, dictionary, play, hintsUsed]);
+  }, [status, puzzle, history, answerPool, play, hintsUsed]);
 
   /** Replays today's puzzle from the start; the streak stays as recorded. */
   const replay = useCallback(() => {

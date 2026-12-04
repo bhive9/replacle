@@ -5,6 +5,7 @@ import {
   getDailyPuzzle,
   previousDayKey,
 } from "@/lib/daily";
+import { shortestPathLength } from "@/lib/solo-game";
 import { buildDailyShareText } from "@/lib/share-result";
 import { SITE_URL } from "@/lib/site";
 import { readFileSync } from "node:fs";
@@ -46,20 +47,20 @@ describe("dayNumber", () => {
 describe("getDailyPuzzle", () => {
   it("gives every player the identical puzzle on a given day", () => {
     const now = new Date("2026-12-08T09:00:00Z");
-    const a = getDailyPuzzle(dictionary, common, now);
-    const b = getDailyPuzzle(dictionary, common, new Date("2026-12-08T21:00:00Z"));
+    const a = getDailyPuzzle(common, now);
+    const b = getDailyPuzzle(common, new Date("2026-12-08T21:00:00Z"));
     expect(a).toEqual(b);
   });
 
   it("moves on to a different puzzle the next day", () => {
-    const monday = getDailyPuzzle(dictionary, common, new Date("2026-12-08T12:00:00Z"));
-    const tuesday = getDailyPuzzle(dictionary, common, new Date("2026-12-09T12:00:00Z"));
+    const monday = getDailyPuzzle(common, new Date("2026-12-08T12:00:00Z"));
+    const tuesday = getDailyPuzzle(common, new Date("2026-12-09T12:00:00Z"));
     expect(monday.dayNumber + 1).toBe(tuesday.dayNumber);
     expect(`${monday.start}${monday.target}`).not.toBe(`${tuesday.start}${tuesday.target}`);
   });
 
   it("produces a solvable puzzle with par inside the daily band", () => {
-    const puzzle = getDailyPuzzle(dictionary, common, new Date("2026-12-08T12:00:00Z"));
+    const puzzle = getDailyPuzzle(common, new Date("2026-12-08T12:00:00Z"));
     expect(puzzle.par).toBeGreaterThanOrEqual(4);
     expect(puzzle.par).toBeLessThanOrEqual(6);
     expect(dictionary.has(puzzle.start)).toBe(true);
@@ -67,6 +68,9 @@ describe("getDailyPuzzle", () => {
     expect(puzzle.start).not.toBe(puzzle.target);
     expect(common.has(puzzle.start)).toBe(true);
     expect(common.has(puzzle.target)).toBe(true);
+    // Par itself is measured over the common pool, not the full dictionary:
+    // it must be a ladder a player can actually walk with everyday words.
+    expect(shortestPathLength(puzzle.start, puzzle.target, common)).toBe(puzzle.par);
   });
 
   it("never picks an obscure word as a puzzle end", () => {

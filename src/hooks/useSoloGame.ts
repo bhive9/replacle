@@ -55,7 +55,7 @@ export function useSoloGame(
   ready: boolean,
   dictionary: Set<string>,
   initialDifficulty: SoloDifficulty = "medium",
-  answerPool: Iterable<string> = dictionary
+  answerPool: Set<string> = dictionary
 ) {
   const [puzzle, setPuzzle] = useState<SoloPuzzle | null>(null);
   const [history, setHistory] = useState<string[]>([]);
@@ -68,11 +68,10 @@ export function useSoloGame(
     (saved: SavedSoloGame | null, band?: readonly [number, number]) => {
       const game = saved ?? {
         puzzle: generateSoloPuzzle(
-          dictionary,
+          answerPool,
           Math.random,
           band?.[0] ?? PAR_BANDS[initialDifficulty][0],
-          band?.[1] ?? PAR_BANDS[initialDifficulty][1],
-          answerPool
+          band?.[1] ?? PAR_BANDS[initialDifficulty][1]
         ),
         history: [],
         hintsUsed: 0,
@@ -154,7 +153,7 @@ export function useSoloGame(
   /** Plays the optimal next word for the player and counts the hint. */
   const hint = useCallback(() => {
     if (status !== "playing" || !puzzle || history.length === 0) return;
-    const path = shortestPath(history[history.length - 1], puzzle.target, dictionary);
+    const path = shortestPath(history[history.length - 1], puzzle.target, answerPool);
     if (!path || path.length < 2) return;
     play(path[1]);
     setHintsUsed((used) => used + 1);

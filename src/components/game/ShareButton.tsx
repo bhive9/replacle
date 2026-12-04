@@ -3,10 +3,12 @@
 import { useRef, useState } from "react";
 import { Button } from "@mui/material";
 import IosShareRoundedIcon from "@mui/icons-material/IosShareRounded";
+import Toast from "@/components/ui/Toast";
 
 /**
  * Shares a result via the platform share sheet when one exists (phones),
  * and falls back to copying the text to the clipboard everywhere else.
+ * Confirmation comes through the shared toast, not the button label.
  */
 export default function ShareButton({
   getText,
@@ -19,13 +21,13 @@ export default function ShareButton({
   variant?: "outlined" | "contained" | "text";
   size?: "small" | "medium" | "large";
 }) {
-  const [copied, setCopied] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showCopied = () => {
-    setCopied(true);
+  const flash = (text: string) => {
+    setToast(text);
     if (resetTimer.current) clearTimeout(resetTimer.current);
-    resetTimer.current = setTimeout(() => setCopied(false), 2000);
+    resetTimer.current = setTimeout(() => setToast(null), 2500);
   };
 
   const onShare = async () => {
@@ -36,22 +38,26 @@ export default function ShareButton({
         return;
       }
       await navigator.clipboard.writeText(text);
-      showCopied();
+      flash("Result copied");
     } catch {
-      // A dismissed share sheet or a blocked clipboard should not look like
-      // an error to the player; the result stays on screen either way.
-      if (typeof navigator.share !== "function") showCopied();
+      // A dismissed share sheet is the player's choice, not an error.
+      if (typeof navigator.share !== "function") {
+        flash("Could not copy the result");
+      }
     }
   };
 
   return (
-    <Button
-      variant={variant}
-      size={size}
-      onClick={onShare}
-      startIcon={<IosShareRoundedIcon sx={{ fontSize: "18px !important" }} />}
-    >
-      {copied ? "Copied!" : label}
-    </Button>
+    <>
+      <Button
+        variant={variant}
+        size={size}
+        onClick={onShare}
+        startIcon={<IosShareRoundedIcon sx={{ fontSize: "18px !important" }} />}
+      >
+        {label}
+      </Button>
+      <Toast message={toast} onClear={() => setToast(null)} />
+    </>
   );
 }

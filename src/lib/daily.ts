@@ -43,19 +43,15 @@ export interface DailyPuzzle extends SoloPuzzle {
 
 /**
  * The puzzle of the day. Seeded from the day number, so every player who
- * loads the same word data gets the identical ladder. Both ends come from
- * the common-words pool; reachability and par are computed over the full
- * dictionary. Par sits in the medium band: a real puzzle, solvable in a
- * coffee break.
+ * loads the same word data gets the identical ladder. Generation, par and
+ * hints all run over the common-words pool, so the daily never demands an
+ * obscure goal or an obscure shortcut. Par sits in the medium band: a real
+ * puzzle, solvable in a coffee break.
  */
-export function getDailyPuzzle(
-  dictionary: Set<string>,
-  answerPool: Iterable<string>,
-  now: Date = new Date()
-): DailyPuzzle {
+export function getDailyPuzzle(answerPool: Set<string>, now: Date = new Date()): DailyPuzzle {
   const day = dayNumber(now);
   const rng = mulberry32(day * 0x9e3779b9);
-  const puzzle = generateSoloPuzzle(dictionary, rng, 4, 6, answerPool);
+  const puzzle = generateSoloPuzzle(answerPool, rng, 4, 6);
   return { ...puzzle, dayNumber: day };
 }
 

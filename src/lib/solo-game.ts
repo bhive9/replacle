@@ -85,16 +85,15 @@ export function shortestPathLength(
 /**
  * Builds a puzzle by growing a BFS tree from a random target word and picking
  * the start from a random depth band, so every puzzle is provably solvable and
- * `par` is the optimal ladder length. Both ends are drawn from `answerPool`
- * (the common words) while reachability is computed over the full dictionary,
- * so puzzles stay solvable but never demand an obscure goal.
+ * `par` is the optimal ladder length. The search runs entirely over the
+ * common-words pool, so par is a ladder a player can plausibly find, never a
+ * shortcut through obscure vocabulary.
  */
 export function generateSoloPuzzle(
-  dictionary: Set<string>,
+  answerPool: Set<string>,
   rng: () => number = Math.random,
   minPar = 4,
-  maxPar = 6,
-  answerPool: Iterable<string> = dictionary
+  maxPar = 6
 ): SoloPuzzle {
   const words = [...answerPool];
   const pick = <T,>(items: T[]): T => items[Math.floor(rng() * items.length)];
@@ -115,7 +114,7 @@ export function generateSoloPuzzle(
           for (const letter of ALPHABET) {
             if (letter === word[i]) continue;
             const candidate = word.slice(0, i) + letter + word.slice(i + 1);
-            if (!dictionary.has(candidate) || visited.has(candidate)) continue;
+            if (!answerPool.has(candidate) || visited.has(candidate)) continue;
             visited.add(candidate);
             next.push(candidate);
             const bucket = byDepth.get(depth) ?? [];
@@ -130,9 +129,7 @@ export function generateSoloPuzzle(
     const depths = [...byDepth.keys()].filter((d) => d >= minPar && d <= maxPar);
     if (depths.length === 0) continue;
     const par = pick(depths);
-    const starts = byDepth.get(par)!.filter((word) => words.includes(word));
-    if (starts.length === 0) continue;
-    return { start: pick(starts), target, par };
+    return { start: pick(byDepth.get(par)!), target, par };
   }
   // Practically unreachable for a real dictionary; kept for exhaustiveness.
   throw new Error("Could not generate a solo puzzle");
