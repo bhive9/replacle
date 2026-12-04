@@ -107,9 +107,9 @@ export default function WordInput({
             fontSize: { xs: 20, sm: 22 },
             fontWeight: 600,
             letterSpacing: "0.22em",
-            // Dark navy from the main-branch palette, instead of the amber accent.
+            // Focus matches the submit button: the primary navy from the theme.
             "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-              borderColor: "#263D5B",
+              borderColor: tokens.primary,
               borderWidth: 2,
             },
             "& input": { paddingLeft: "0.22em" },
@@ -133,9 +133,9 @@ export default function WordInput({
             px: { xs: 0, sm: 2 },
             gap: 1,
             flexShrink: 0,
-            backgroundColor: "#8CA9CF",
+            backgroundColor: tokens.primary,
             "&:hover:not(:disabled)": {
-              backgroundColor: "#7c9ac2",
+              backgroundColor: tokens.primaryDeep,
             },
           }}
         >
