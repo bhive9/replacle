@@ -33,7 +33,7 @@ function LocalGameInner() {
       try {
         const [dictRes, startRes] = await Promise.all([
           fetch("/data/dictionary-4.txt"),
-          fetch("/data/starting_words.txt"),
+          fetch("/data/common-words.txt"),
         ]);
         const dictText = await dictRes.text();
         const startText = await startRes.text();

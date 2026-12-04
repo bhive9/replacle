@@ -18,7 +18,7 @@ const RUN_KEY = "replacle:daily-run";
  * The daily ladder: the same puzzle for everyone that day, in-progress run
  * persisted per device, and the streak recorded exactly once per day.
  */
-export function useDailyGame(ready: boolean, dictionary: Set<string>) {
+export function useDailyGame(ready: boolean, dictionary: Set<string>, answerPool: Iterable<string> = dictionary) {
   const [puzzle, setPuzzle] = useState<DailyPuzzle | null>(null);
   const [history, setHistory] = useState<string[]>([]);
   const [status, setStatus] = useState<DailyStatus>("loading");
@@ -29,9 +29,9 @@ export function useDailyGame(ready: boolean, dictionary: Set<string>) {
   const [lastRewind, setLastRewind] = useState<{ word: string; discarded: number } | null>(null);
 
   const begin = useCallback(
-    (dictionary: Set<string>) => {
+    (dictionary: Set<string>, answerPool: Iterable<string>) => {
       const today = dateKey();
-      const daily = getDailyPuzzle(dictionary);
+      const daily = getDailyPuzzle(dictionary, answerPool);
       setStreak(loadStreak());
       setPuzzle(daily);
 
@@ -62,13 +62,13 @@ export function useDailyGame(ready: boolean, dictionary: Set<string>) {
       setHintsUsed(resumed.hintsUsed ?? 0);
       setStatus("playing");
     },
-    []
+    [answerPool]
   );
 
   const [initializedFor, setInitializedFor] = useState<Set<string> | null>(null);
   if (ready && dictionary.size > 0 && initializedFor !== dictionary) {
     setInitializedFor(dictionary);
-    begin(dictionary);
+    begin(dictionary, answerPool);
   }
 
   const persistRun = useCallback(

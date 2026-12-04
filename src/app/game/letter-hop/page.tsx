@@ -84,6 +84,7 @@ function PuzzleSkeleton() {
 
 function SoloGameInner() {
   const [dictionary, setDictionary] = useState<Set<string>>(new Set());
+  const [answerPool, setAnswerPool] = useState<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState(true);
   const [input, setInput] = useState("");
   const [difficulty, setDifficulty] = useState<SoloDifficulty>("medium");
@@ -91,10 +92,13 @@ function SoloGameInner() {
   const [pendingDifficulty, setPendingDifficulty] = useState<SoloDifficulty | null>(null);
 
   useEffect(() => {
-    fetch("/data/dictionary-4.txt")
-      .then((res) => res.text())
-      .then((text) => {
-        setDictionary(new Set(text.split("\n").filter(Boolean)));
+    Promise.all([
+      fetch("/data/dictionary-4.txt").then((res) => res.text()),
+      fetch("/data/common-words.txt").then((res) => res.text()),
+    ])
+      .then(([dictText, poolText]) => {
+        setDictionary(new Set(dictText.split("\n").filter(Boolean)));
+        setAnswerPool(new Set(poolText.split("\n").filter(Boolean)));
       })
       .catch((err) => console.error("Failed to load dictionary", err))
       .finally(() => setIsLoading(false));
@@ -107,7 +111,7 @@ function SoloGameInner() {
   }
 
   const { status, puzzle, history, error, hintsUsed, lastRewind, play, newGame, hint, clearError } =
-    useSoloGame(!isLoading && dictionary.size > 0, dictionary, difficulty);
+    useSoloGame(!isLoading && dictionary.size > 0 && answerPool.size > 0, dictionary, difficulty, answerPool);
 
   const submit = () => {
     play(input);

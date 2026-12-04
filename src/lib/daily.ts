@@ -1,5 +1,4 @@
 import { SoloPuzzle, generateSoloPuzzle } from "@/lib/solo-game";
-
 /**
  * The daily ladder: one puzzle per day, the same for every player, with a
  * streak for consecutive completions. Everything is deterministic and stored
@@ -44,13 +43,19 @@ export interface DailyPuzzle extends SoloPuzzle {
 
 /**
  * The puzzle of the day. Seeded from the day number, so every player who
- * loads the same dictionary gets the identical ladder. Par sits in the
- * medium band: a real puzzle, solvable in a coffee break.
+ * loads the same word data gets the identical ladder. Both ends come from
+ * the common-words pool; reachability and par are computed over the full
+ * dictionary. Par sits in the medium band: a real puzzle, solvable in a
+ * coffee break.
  */
-export function getDailyPuzzle(dictionary: Set<string>, now: Date = new Date()): DailyPuzzle {
+export function getDailyPuzzle(
+  dictionary: Set<string>,
+  answerPool: Iterable<string>,
+  now: Date = new Date()
+): DailyPuzzle {
   const day = dayNumber(now);
   const rng = mulberry32(day * 0x9e3779b9);
-  const puzzle = generateSoloPuzzle(dictionary, rng, 4, 6);
+  const puzzle = generateSoloPuzzle(dictionary, rng, 4, 6, answerPool);
   return { ...puzzle, dayNumber: day };
 }
 

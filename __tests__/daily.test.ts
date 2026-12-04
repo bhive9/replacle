@@ -18,6 +18,13 @@ const dictionary = new Set(
     .filter(Boolean)
 );
 
+// Puzzle ends must come from the common-words pool, exactly like the page does.
+const common = new Set(
+  readFileSync(join(process.cwd(), "public/data/common-words.txt"), "utf8")
+    .split("\n")
+    .filter(Boolean)
+);
+
 describe("dayNumber", () => {
   it("numbers days from the daily epoch", () => {
     expect(dayNumber(new Date("2026-12-01T12:00:00Z"))).toBe(1);
@@ -39,25 +46,35 @@ describe("dayNumber", () => {
 describe("getDailyPuzzle", () => {
   it("gives every player the identical puzzle on a given day", () => {
     const now = new Date("2026-12-08T09:00:00Z");
-    const a = getDailyPuzzle(dictionary, now);
-    const b = getDailyPuzzle(dictionary, new Date("2026-12-08T21:00:00Z"));
+    const a = getDailyPuzzle(dictionary, common, now);
+    const b = getDailyPuzzle(dictionary, common, new Date("2026-12-08T21:00:00Z"));
     expect(a).toEqual(b);
   });
 
   it("moves on to a different puzzle the next day", () => {
-    const monday = getDailyPuzzle(dictionary, new Date("2026-12-08T12:00:00Z"));
-    const tuesday = getDailyPuzzle(dictionary, new Date("2026-12-09T12:00:00Z"));
+    const monday = getDailyPuzzle(dictionary, common, new Date("2026-12-08T12:00:00Z"));
+    const tuesday = getDailyPuzzle(dictionary, common, new Date("2026-12-09T12:00:00Z"));
     expect(monday.dayNumber + 1).toBe(tuesday.dayNumber);
     expect(`${monday.start}${monday.target}`).not.toBe(`${tuesday.start}${tuesday.target}`);
   });
 
   it("produces a solvable puzzle with par inside the daily band", () => {
-    const puzzle = getDailyPuzzle(dictionary, new Date("2026-12-08T12:00:00Z"));
+    const puzzle = getDailyPuzzle(dictionary, common, new Date("2026-12-08T12:00:00Z"));
     expect(puzzle.par).toBeGreaterThanOrEqual(4);
     expect(puzzle.par).toBeLessThanOrEqual(6);
     expect(dictionary.has(puzzle.start)).toBe(true);
     expect(dictionary.has(puzzle.target)).toBe(true);
     expect(puzzle.start).not.toBe(puzzle.target);
+    expect(common.has(puzzle.start)).toBe(true);
+    expect(common.has(puzzle.target)).toBe(true);
+  });
+
+  it("never picks an obscure word as a puzzle end", () => {
+    const obsureCases = ["moxa", "tele", "dele", "pele", "zoon", "abri", "adit"];
+    for (const word of obsureCases) {
+      expect(common.has(word)).toBe(false);
+      expect(dictionary.has(word)).toBe(true);
+    }
   });
 });
 

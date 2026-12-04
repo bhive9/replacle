@@ -54,7 +54,8 @@ function loadSaved(dictionary: Set<string>): SavedSoloGame | null {
 export function useSoloGame(
   ready: boolean,
   dictionary: Set<string>,
-  initialDifficulty: SoloDifficulty = "medium"
+  initialDifficulty: SoloDifficulty = "medium",
+  answerPool: Iterable<string> = dictionary
 ) {
   const [puzzle, setPuzzle] = useState<SoloPuzzle | null>(null);
   const [history, setHistory] = useState<string[]>([]);
@@ -70,7 +71,8 @@ export function useSoloGame(
           dictionary,
           Math.random,
           band?.[0] ?? PAR_BANDS[initialDifficulty][0],
-          band?.[1] ?? PAR_BANDS[initialDifficulty][1]
+          band?.[1] ?? PAR_BANDS[initialDifficulty][1],
+          answerPool
         ),
         history: [],
         hintsUsed: 0,
@@ -84,7 +86,7 @@ export function useSoloGame(
       setLastRewind(null);
       setStatus("playing");
     },
-    [dictionary, initialDifficulty]
+    [dictionary, initialDifficulty, answerPool]
   );
 
   // Derive the game during render when the dictionary first becomes available

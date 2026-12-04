@@ -85,15 +85,18 @@ export function shortestPathLength(
 /**
  * Builds a puzzle by growing a BFS tree from a random target word and picking
  * the start from a random depth band, so every puzzle is provably solvable and
- * `par` is the optimal ladder length.
+ * `par` is the optimal ladder length. Both ends are drawn from `answerPool`
+ * (the common words) while reachability is computed over the full dictionary,
+ * so puzzles stay solvable but never demand an obscure goal.
  */
 export function generateSoloPuzzle(
   dictionary: Set<string>,
   rng: () => number = Math.random,
   minPar = 4,
-  maxPar = 6
+  maxPar = 6,
+  answerPool: Iterable<string> = dictionary
 ): SoloPuzzle {
-  const words = [...dictionary];
+  const words = [...answerPool];
   const pick = <T,>(items: T[]): T => items[Math.floor(rng() * items.length)];
 
   for (let attempt = 0; attempt < 20; attempt++) {
@@ -127,7 +130,8 @@ export function generateSoloPuzzle(
     const depths = [...byDepth.keys()].filter((d) => d >= minPar && d <= maxPar);
     if (depths.length === 0) continue;
     const par = pick(depths);
-    const starts = byDepth.get(par)!;
+    const starts = byDepth.get(par)!.filter((word) => words.includes(word));
+    if (starts.length === 0) continue;
     return { start: pick(starts), target, par };
   }
   // Practically unreachable for a real dictionary; kept for exhaustiveness.
