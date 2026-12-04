@@ -201,7 +201,7 @@ function LocalGameInner() {
   if (isLoading) {
     return (
       <GamePageContainer>
-        <GameHeader onNewGame={() => {}} showHome={false} showNewGame={false} />
+        <GameHeader onNewGame={() => {}} showNewGame={false} />
         <Box sx={{ flex: 1, display: "grid", placeItems: "center" }} role="status">
           <Box sx={{ textAlign: "center" }}>
             <Typography sx={{ fontFamily: mono, fontSize: 11, color: tokens.inkMuted }}>Setting the table</Typography>
@@ -215,7 +215,7 @@ function LocalGameInner() {
   if (!gameState) {
     return (
       <GamePageContainer>
-        <GameHeader onNewGame={() => {}} showHome={false} showNewGame={false} />
+        <GameHeader onNewGame={() => {}} showNewGame={false} />
         <Box sx={{ flex: 1, display: "grid", placeItems: "center" }}>
           <Typography sx={{ fontSize: 16, color: tokens.inkSecondary }}>Game not found.</Typography>
         </Box>
@@ -242,7 +242,7 @@ function LocalGameInner() {
   if (gameState.status === "setup" || !gameState.history?.length) {
     return (
       <GamePageContainer>
-        <GameHeader onNewGame={startNewGame} showHome={false} showNewGame={false} />
+        <GameHeader onNewGame={startNewGame} showNewGame={false} />
         <Box sx={{ flex: 1, display: "grid", placeItems: "center" }} role="status">
           <Box sx={{ textAlign: "center" }}>
             <Typography sx={{ fontFamily: mono, fontSize: 11, color: tokens.inkMuted }}>Setting the table</Typography>
@@ -260,7 +260,7 @@ function LocalGameInner() {
 
   return (
     <GamePageContainer>
-      <GameHeader onNewGame={startNewGame} showHome={false} showNewGame={false} />
+      <GameHeader onNewGame={startNewGame} showNewGame={false} />
 
       <Box
         sx={{

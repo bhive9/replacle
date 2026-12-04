@@ -50,14 +50,7 @@ export default function RemoteHub() {
   };
 
   return (
-    <PageShell
-      modeLabel="Play remote"
-      headerRight={
-        <Button component="a" href="/" variant="text" sx={{ minHeight: 44, fontSize: 13, color: tokens.inkSecondary }}>
-          Home
-        </Button>
-      }
-    >
+    <PageShell modeLabel="Play remote">
       <Box
         component="main"
         sx={{

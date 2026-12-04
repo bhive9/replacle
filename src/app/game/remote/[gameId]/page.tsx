@@ -18,7 +18,7 @@ import { mono, tokens } from "@/theme";
 function LoadingBoard({ message }: { message: string }) {
   return (
     <GamePageContainer>
-      <GameHeader onNewGame={() => {}} showHome={false} showNewGame={false} />
+      <GameHeader onNewGame={() => {}} showNewGame={false} />
       <Box sx={{ flex: 1, display: "grid", placeItems: "center" }} role="status">
         <Box sx={{ textAlign: "center" }}>
           <Box sx={{ display: "flex", gap: 0.5, justifyContent: "center", mb: 2 }}>
@@ -72,7 +72,7 @@ function RemoteGameInner() {
     if (streamError) {
       return (
         <GamePageContainer>
-          <GameHeader onNewGame={() => {}} showHome={false} showNewGame={false} />
+          <GameHeader onNewGame={() => {}} showNewGame={false} />
           <Box sx={{ flex: 1, display: "grid", placeItems: "center", py: 4 }}>
             <Alert severity="error" sx={{ maxWidth: 480 }}>
               {streamError}
@@ -121,7 +121,7 @@ function RemoteGameInner() {
 
   return (
     <GamePageContainer>
-      <GameHeader onNewGame={() => void action("restart")} showHome={false} showNewGame={false} />
+      <GameHeader onNewGame={() => void action("restart")} showNewGame={false} />
 
       {streamError ? (
         <Alert severity="warning" sx={{ mb: 2, flexShrink: 0, fontSize: 13 }}>
