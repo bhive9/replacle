@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/react";
 import { Libre_Franklin } from "next/font/google";
 import ThemeRegistry from "./theme-provider";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -12,6 +13,9 @@ const copy = {
   socialDescription:
     "Change one letter, make a real four-letter word, and keep the ladder going.",
 } as const;
+
+// Social card image: 1200x630 share card at /og.png.
+const ogImage = { url: "/og.png", width: 1200, height: 630 } as const;
 
 // Libre Franklin carries headlines and UI alike, so both variables point at
 // the same instance's family through the display variable below.
@@ -41,7 +45,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: SITE_NAME,
     description: copy.socialDescription,
-    images: [{ url: "/logo.png" }],
+    images: [ogImage],
   },
 };
 
@@ -50,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={franklin.variable}>
       <body>
         <ThemeRegistry>{children}</ThemeRegistry>
+        <Analytics />
       </body>
     </html>
   );
