@@ -135,7 +135,7 @@ export default function HomePage() {
               <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
                 <ModeCard
                   title="Daily ladder"
-                  description="One puzzle a day, same for everyone. Keep the streak."
+                  description="Get your streak going."
                   href="/game/daily"
                 />
                 <ModeCard
