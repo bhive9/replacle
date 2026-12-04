@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Box, Button, Paper, Typography } from "@mui/material";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
+import Toast from "@/components/ui/Toast";
 import { mono, tokens } from "@/theme";
 
 interface RoomCodeCardProps {
@@ -14,18 +15,15 @@ interface RoomCodeCardProps {
 
 /** The room code, the invite link, and one honest copy action. */
 export default function RoomCodeCard({ roomId, invitePlayer = 2 }: RoomCodeCardProps) {
-  const [copied, setCopied] = useState(false);
-  const [error, setError] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
 
   const copyLink = async () => {
-    setError("");
     try {
       const url = `${window.location.origin}/game/remote/join/${roomId}?player=${invitePlayer}`;
       await navigator.clipboard.writeText(url);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
+      setToast("Link copied");
     } catch {
-      setError("Could not copy the link. Share the room code instead.");
+      setToast("Could not copy the link. Share the room code instead.");
     }
   };
 
@@ -62,15 +60,17 @@ export default function RoomCodeCard({ roomId, invitePlayer = 2 }: RoomCodeCardP
           onClick={copyLink}
           variant="outlined"
           size="small"
-          startIcon={copied ? <CheckRoundedIcon sx={{ fontSize: "16px !important" }} /> : <ContentCopyRoundedIcon sx={{ fontSize: "16px !important" }} />}
+          startIcon={<ContentCopyRoundedIcon sx={{ fontSize: "16px !important" }} />}
           sx={{ minHeight: 44, fontSize: 12, flexShrink: 0, borderColor: tokens.hairlineStrong, color: tokens.inkSecondary }}
         >
-          {copied ? "Copied" : "Copy link"}
+          Copy link
         </Button>
       </Box>
-      <Typography sx={{ mt: 1, fontSize: 11.5, lineHeight: 1.5, color: error ? tokens.danger : tokens.inkMuted }}>
-        {error || "Send the link, or read the code aloud"}
+      <Typography sx={{ mt: 1, fontSize: 11.5, lineHeight: 1.5, color: tokens.inkMuted }}>
+        Send the link, or read the code aloud
       </Typography>
+
+      <Toast message={toast} onClear={() => setToast(null)} />
     </Paper>
   );
 }
