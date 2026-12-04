@@ -8,6 +8,8 @@ interface PageShellProps {
   maxWidth?: number;
   /** Hide the wordmark on immersive screens that draw their own header. */
   bare?: boolean;
+  /** Small context line beside the mark, e.g. "Pass and play". */
+  modeLabel?: string;
 }
 
 /** Paper page frame with the same margins on every non-game screen. */
@@ -16,6 +18,7 @@ export default function PageShell({
   headerRight,
   maxWidth = 1120,
   bare = false,
+  modeLabel,
 }: PageShellProps) {
   return (
     <Box
@@ -51,7 +54,7 @@ export default function PageShell({
               flexShrink: 0,
             }}
           >
-            <Wordmark />
+            <Wordmark modeLabel={modeLabel} />
             {headerRight ?? null}
           </Box>
         )}

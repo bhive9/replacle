@@ -98,6 +98,7 @@ function WaitingRoom() {
   return (
     <PageShell
       maxWidth={960}
+      modeLabel="Remote room"
       headerRight={
         <Button component="a" href="/" variant="text" sx={{ minHeight: 44, fontSize: 13, color: tokens.inkSecondary }}>
           Leave room

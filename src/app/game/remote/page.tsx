@@ -51,6 +51,7 @@ export default function RemoteHub() {
 
   return (
     <PageShell
+      modeLabel="Play remote"
       headerRight={
         <Button component="a" href="/" variant="text" sx={{ minHeight: 44, fontSize: 13, color: tokens.inkSecondary }}>
           Home
@@ -69,13 +70,9 @@ export default function RemoteHub() {
         }}
       >
         <Box>
-          <Typography sx={{ fontFamily: mono, fontSize: 11, letterSpacing: "0.04em", color: tokens.accentInk }}>
-            Play remote
-          </Typography>
           <Typography
             component="h1"
             sx={{
-              mt: 1.5,
               fontFamily: display,
               fontSize: { xs: "2.75rem", sm: "3.5rem", md: "4rem" },
               fontWeight: 500,
