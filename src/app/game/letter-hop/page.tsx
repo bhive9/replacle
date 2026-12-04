@@ -155,7 +155,7 @@ function SoloGameInner() {
 
   return (
     <GamePageContainer>
-      <GameHeader onNewGame={() => newGame(difficulty)} showHome={false} showNewGame={false} />
+      <GameHeader modeLabel="Letter Hop" onNewGame={() => newGame(difficulty)} showHome={false} showNewGame={false} />
 
       <Box
         sx={{
