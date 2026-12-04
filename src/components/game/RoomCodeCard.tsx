@@ -21,9 +21,9 @@ export default function RoomCodeCard({ roomId, invitePlayer = 2 }: RoomCodeCardP
     try {
       const url = `${window.location.origin}/game/remote/join/${roomId}?player=${invitePlayer}`;
       await navigator.clipboard.writeText(url);
-      setToast("Link copied");
+      setToast(copy.linkCopiedToast);
     } catch {
-      setToast("Could not copy the link. Share the room code instead.");
+      setToast(copy.copyFailedToast);
     }
   };
 
@@ -39,7 +39,7 @@ export default function RoomCodeCard({ roomId, invitePlayer = 2 }: RoomCodeCardP
       }}
     >
       <Typography id="room-code-heading" sx={{ fontFamily: mono, fontSize: 10, letterSpacing: "0.04em", color: tokens.inkMuted }}>
-        Room code
+        {copy.heading}
       </Typography>
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1.5, mt: 0.5 }}>
         <Typography
@@ -63,14 +63,23 @@ export default function RoomCodeCard({ roomId, invitePlayer = 2 }: RoomCodeCardP
           startIcon={<ContentCopyRoundedIcon sx={{ fontSize: "16px !important" }} />}
           sx={{ minHeight: 44, fontSize: 12, flexShrink: 0, borderColor: tokens.hairlineStrong, color: tokens.inkSecondary }}
         >
-          Copy link
+          {copy.copyLinkLabel}
         </Button>
       </Box>
       <Typography sx={{ mt: 1, fontSize: 11.5, lineHeight: 1.5, color: tokens.inkMuted }}>
-        Send the link, or read the code aloud
+        {copy.helperText}
       </Typography>
 
       <Toast message={toast} onClear={() => setToast(null)} />
     </Paper>
   );
 }
+
+// Display copy for this component: every rendered or announced string.
+const copy = {
+  heading: "Room code",
+  copyLinkLabel: "Copy link",
+  helperText: "Send the link, or read the code aloud",
+  linkCopiedToast: "Link copied",
+  copyFailedToast: "Could not copy the link. Share the room code instead.",
+} as const;

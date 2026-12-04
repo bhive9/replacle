@@ -22,7 +22,7 @@ const shimmer = { backgroundColor: tokens.raised } as const;
  * history strip, and the move composer, so the swap to the real board does
  * not shift the layout.
  */
-export default function BoardSkeleton({ label = "Shuffling a puzzle..." }: { label?: string }) {
+export default function BoardSkeleton({ label = copy.loadingAnnouncement }: { label?: string }) {
   return (
     <Box
       role="status"
@@ -37,7 +37,7 @@ export default function BoardSkeleton({ label = "Shuffling a puzzle..." }: { lab
         mx: "auto",
       }}
     >
-      <Box component="section" aria-label="Letter Hop board" sx={{ width: "100%", display: "flex", flexDirection: "column" }}>
+      <Box component="section" aria-label={copy.boardAria} sx={{ width: "100%", display: "flex", flexDirection: "column" }}>
         {/* Toolbar row: mode context on the left, action on the right */}
         <Box sx={{ pt: 1, flexShrink: 0 }}>
           <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1.5 }}>
@@ -93,3 +93,9 @@ export default function BoardSkeleton({ label = "Shuffling a puzzle..." }: { lab
     </Box>
   );
 }
+
+// Display copy for this component: every rendered or announced string.
+const copy = {
+  loadingAnnouncement: "Shuffling a puzzle...",
+  boardAria: "Letter Hop board",
+} as const;

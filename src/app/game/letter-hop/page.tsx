@@ -109,7 +109,7 @@ function SoloGameInner() {
   if (isLoading || !puzzle) {
     return (
       <GamePageContainer>
-        <GameHeader modeLabel="Letter Hop" onNewGame={() => newGame(difficulty)} />
+        <GameHeader modeLabel={copy.modeLabel} onNewGame={() => newGame(difficulty)} />
         <BoardSkeleton />
       </GamePageContainer>
     );
@@ -120,7 +120,7 @@ function SoloGameInner() {
 
   return (
     <GamePageContainer>
-      <GameHeader modeLabel="Letter Hop" onNewGame={() => newGame(difficulty)} showNewGame={false} />
+      <GameHeader modeLabel={copy.modeLabel} onNewGame={() => newGame(difficulty)} showNewGame={false} />
 
       <Box
         sx={{
@@ -134,7 +134,7 @@ function SoloGameInner() {
       >
         <Box
           component="section"
-          aria-label="Letter Hop board"
+          aria-label={copy.boardAria}
           sx={{
             width: "100%",
             maxWidth: 720,
@@ -155,7 +155,7 @@ function SoloGameInner() {
             >
               <Box
                 role="group"
-                aria-label="Difficulty"
+                aria-label={copy.difficultyGroupAria}
                 sx={{
                   display: "flex",
                   gap: 0.5,
@@ -195,7 +195,7 @@ function SoloGameInner() {
                         "&:hover": { backgroundColor: "transparent", color: "#263D5B" },
                       }}
                     >
-                      {d.charAt(0).toUpperCase() + d.slice(1)}
+                      {copy.difficultyLabel(d)}
                     </Button>
                   );
                 })}
@@ -204,7 +204,7 @@ function SoloGameInner() {
               <Button
                 onClick={() => newGame(difficulty)}
                 disabled={!difficultySynced}
-                aria-label="New game"
+                aria-label={copy.newGameAria}
                 variant="outlined"
                 startIcon={<RefreshRoundedIcon sx={{ fontSize: "18px !important" }} />}
                 sx={{
@@ -221,7 +221,7 @@ function SoloGameInner() {
                   component="span"
                   sx={{ display: "none", "@media (min-width:480px)": { display: "inline" } }}
                 >
-                  New game
+                  {copy.newGameLabel}
                 </Box>
               </Button>
 
@@ -259,8 +259,8 @@ function SoloGameInner() {
               headerAction={
                 <>
                   {[
-                    { label: "Moves", value: moves, color: "#5B2A26" },
-                    { label: "Par", value: puzzle.par, color: "#575B26" },
+                    { label: copy.movesStatLabel, value: moves, color: "#5B2A26" },
+                    { label: copy.parStatLabel, value: puzzle.par, color: "#575B26" },
                   ].map((stat) => (
                     <Box
                       key={stat.label}
@@ -284,8 +284,8 @@ function SoloGameInner() {
                   ))}
                   <IconButton
                     onClick={hint}
-                    title="Hint: reveal the next word"
-                    aria-label="Hint: reveal the next word"
+                    title={copy.hintTitle}
+                    aria-label={copy.hintTitle}
                     sx={{ width: "2.5rem", height: "2.5rem" }}
                   >
                     {hintsUsed > 0 ? (
@@ -308,21 +308,17 @@ function SoloGameInner() {
 
         <Box
           component="section"
-          aria-label="Instructions"
+          aria-label={copy.rulesSectionAria}
           sx={{ width: "100%", maxWidth: 720, mt: 3, px: { xs: 0, sm: 0 } }}
         >
           <RulesCard
-            title="Instructions"
-            rules={[
-              "Change exactly one letter each move.",
-              "Every rung must be a real four-letter word.",
-              "Replay an earlier rung to rewind the ladder.",
-            ]}
+            title={copy.rulesTitle}
+            rules={copy.rules}
             action={
               <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
                 <LightbulbRoundedIcon aria-hidden="true" sx={{ fontSize: 15, color: tokens.inkMuted }} />
                 <Typography sx={{ fontSize: 12.5, lineHeight: 1.55, color: tokens.inkSecondary }}>
-                  Stuck? Take a hint
+                  {copy.hintAction}
                 </Typography>
               </Box>
             }
@@ -331,28 +327,24 @@ function SoloGameInner() {
       </Box>
 
       <Box role="status" sx={visuallyHidden}>
-        {lastRewind
-          ? `Back to ${lastRewind.word.toUpperCase()}. ${lastRewind.discarded} ${lastRewind.discarded === 1 ? "move" : "moves"} discarded.`
-          : ""}
+        {lastRewind ? copy.rewindAnnouncement(lastRewind.word, lastRewind.discarded) : ""}
       </Box>
 
       <Dialog open={pendingDifficulty !== null} onClose={() => setPendingDifficulty(null)} aria-labelledby="difficulty-dialog-title">
         <DialogTitle id="difficulty-dialog-title" sx={{ fontFamily: display, fontSize: 24, fontWeight: 600 }}>
-          Start over?
+          {copy.dialogTitle}
         </DialogTitle>
         <DialogContent>
           <DialogContentText sx={{ color: tokens.inkSecondary }}>
-            Switching to{" "}
-            {pendingDifficulty ? pendingDifficulty.charAt(0).toUpperCase() + pendingDifficulty.slice(1) : ""} starts a fresh
-            puzzle and your current ladder will be discarded.
+            {pendingDifficulty ? copy.dialogBody(pendingDifficulty) : ""}
           </DialogContentText>
         </DialogContent>
         <DialogActions sx={{ p: 2, pt: 1, gap: 1 }}>
           <Button onClick={() => setPendingDifficulty(null)} variant="outlined">
-            Cancel
+            {copy.cancelLabel}
           </Button>
           <Button onClick={() => pendingDifficulty && applyDifficulty(pendingDifficulty)} variant="contained" autoFocus>
-            Start over
+            {copy.confirmLabel}
           </Button>
         </DialogActions>
       </Dialog>
@@ -367,3 +359,32 @@ export default function SoloGame() {
     </Suspense>
   );
 }
+
+// Display copy for this page: every rendered or announced string.
+const copy = {
+  modeLabel: "Letter Hop",
+  boardAria: "Letter Hop board",
+  difficultyGroupAria: "Difficulty",
+  difficultyLabel: (difficulty: SoloDifficulty) =>
+    difficulty.charAt(0).toUpperCase() + difficulty.slice(1),
+  newGameLabel: "New game",
+  newGameAria: "New game",
+  movesStatLabel: "Moves",
+  parStatLabel: "Par",
+  hintTitle: "Hint: reveal the next word",
+  hintAction: "Stuck? Take a hint",
+  rulesSectionAria: "Instructions",
+  rulesTitle: "Instructions",
+  rules: [
+    "Change exactly one letter each move.",
+    "Every rung must be a real four-letter word.",
+    "Replay an earlier rung to rewind the ladder.",
+  ],
+  rewindAnnouncement: (word: string, discarded: number) =>
+    `Back to ${word.toUpperCase()}. ${discarded} ${discarded === 1 ? "move" : "moves"} discarded.`,
+  dialogTitle: "Start over?",
+  dialogBody: (difficulty: SoloDifficulty) =>
+    `Switching to ${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)} starts a fresh puzzle and your current ladder will be discarded.`,
+  cancelLabel: "Cancel",
+  confirmLabel: "Start over",
+} as const;

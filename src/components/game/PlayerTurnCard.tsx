@@ -33,7 +33,7 @@ export default function PlayerTurnCard({
   return (
     <Paper
       component="section"
-      aria-label="Turn"
+      aria-label={copy.turnAria}
       sx={{
         p: 2.5,
         borderRadius: "12px",
@@ -43,7 +43,7 @@ export default function PlayerTurnCard({
       }}
     >
       <Typography sx={{ fontFamily: mono, fontSize: 10, letterSpacing: "0.04em", color: tokens.inkMuted }}>
-        Now playing
+        {copy.nowPlaying}
       </Typography>
       <Box sx={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 2, mt: 0.5 }}>
         <Box sx={{ minWidth: 0 }}>
@@ -64,7 +64,7 @@ export default function PlayerTurnCard({
             {name}
           </Typography>
           <Typography sx={{ fontSize: 12, color: tokens.inkSecondary, mt: 0.25 }}>
-            Player {currentPlayer} of 2
+            {copy.seatLine(currentPlayer)}
           </Typography>
         </Box>
         <Box sx={{ flex: 1, minWidth: 88, textAlign: "right" }}>
@@ -123,7 +123,7 @@ export default function PlayerTurnCard({
                   color: viewer ? tokens.inkMuted : active ? tokens.accentInk : tokens.inkMuted,
                 }}
               >
-                {viewer ? (i + 1 === viewer ? "you" : "opponent") : active ? "playing" : "waiting"}
+                {viewer ? (i + 1 === viewer ? copy.seatSelf : copy.seatOpponent) : active ? copy.seatActive : copy.seatIdle}
               </Typography>
             </Box>
           );
@@ -138,3 +138,14 @@ export default function PlayerTurnCard({
     </Paper>
   );
 }
+
+// Display copy for this component: every rendered or announced string.
+const copy = {
+  turnAria: "Turn",
+  nowPlaying: "Now playing",
+  seatLine: (playerNumber: number) => `Player ${playerNumber} of 2`,
+  seatSelf: "you",
+  seatOpponent: "opponent",
+  seatActive: "playing",
+  seatIdle: "waiting",
+} as const;

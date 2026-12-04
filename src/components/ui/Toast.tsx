@@ -42,7 +42,7 @@ export default function Toast({
       }}
       action={
         <IconButton
-          aria-label="close"
+          aria-label={copy.closeAria}
           color="inherit"
           size="small"
           onClick={onClear}
@@ -53,3 +53,8 @@ export default function Toast({
     />
   );
 }
+
+// Display copy for this component: every rendered or announced string.
+const copy = {
+  closeAria: "close",
+} as const;

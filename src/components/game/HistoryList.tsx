@@ -44,7 +44,7 @@ export default function HistoryList({
           component="h2"
           sx={{ fontFamily: mono, fontSize: 11, letterSpacing: "0.04em", color: tokens.inkSecondary, fontWeight: 500 }}
         >
-          History
+          {copy.heading}
         </Typography>
         {headerAction ? (
           <Box sx={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 0.5 }}>
@@ -56,7 +56,7 @@ export default function HistoryList({
       <Box
         ref={scrollRef}
         role="log"
-        aria-label="Move history"
+        aria-label={copy.historyAria}
         tabIndex={0}
         sx={{
           flexGrow: 1,
@@ -126,10 +126,10 @@ export default function HistoryList({
             }}
           >
             <Typography sx={{ fontFamily: display, fontSize: 16, fontWeight: 500, color: tokens.inkSecondary }}>
-              No moves yet
+              {copy.emptyTitle}
             </Typography>
             <Typography sx={{ fontSize: 12, lineHeight: 1.5, color: tokens.inkMuted, maxWidth: "34ch" }}>
-              Your rungs land in this list
+              {copy.emptyBody}
             </Typography>
           </Box>
         ) : null}
@@ -137,3 +137,11 @@ export default function HistoryList({
     </Box>
   );
 }
+
+// Display copy for this component: every rendered or announced string.
+const copy = {
+  heading: "History",
+  historyAria: "Move history",
+  emptyTitle: "No moves yet",
+  emptyBody: "Your rungs land in this list",
+} as const;

@@ -26,8 +26,8 @@ export default function Wordmark({ asHeading = false, modeLabel }: WordmarkProps
         <Box
           component={NextLink}
           href="/"
-          aria-label="Replacle — home"
-          title="Replacle — home"
+          aria-label={copy.homeAria}
+          title={copy.homeAria}
           sx={{
             display: "inline-flex",
             borderRadius: "8px",
@@ -57,3 +57,8 @@ export default function Wordmark({ asHeading = false, modeLabel }: WordmarkProps
     </Box>
   );
 }
+
+// Display copy for this component: every rendered or announced string.
+const copy = {
+  homeAria: "Replacle — home",
+} as const;

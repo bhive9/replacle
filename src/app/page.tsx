@@ -66,7 +66,7 @@ function ExampleLadder() {
                   component="span"
                   sx={{ fontFamily: mono, fontSize: 10, color: tokens.inkMuted, whiteSpace: "nowrap" }}
                 >
-                  {i === 0 ? "Start" : `+${i}`}
+                  {copy.exampleRungLabel(i)}
                 </Typography>
               </Box>
             </Box>
@@ -79,7 +79,7 @@ function ExampleLadder() {
         sx={{ mt: 2, pt: 1.5, borderTop: "1px solid " + tokens.hairline }}
       >
         <Typography sx={{ fontSize: 13, color: tokens.inkSecondary }}>
-          Cold to warm in four moves
+          {copy.exampleCaption}
         </Typography>
       </Box>
     </Box>
@@ -112,7 +112,7 @@ export default function HomePage() {
                 color: tokens.ink,
               }}
             >
-              Replacle
+              {copy.wordmark}
             </Typography>
             <Typography
               sx={{
@@ -123,24 +123,24 @@ export default function HomePage() {
                 color: tokens.inkSecondary,
               }}
             >
-              A four-letter word ladder. Change one letter at a time.
+              {copy.tagline}
             </Typography>
 
-            <Box component="nav" aria-label="Game modes" sx={{ mt: 4, maxWidth: 480 }}>
+            <Box component="nav" aria-label={copy.modesNavAria} sx={{ mt: 4, maxWidth: 480 }}>
               <Typography
                 sx={{ fontFamily: mono, fontSize: 11, letterSpacing: "0.04em", color: tokens.inkMuted, mb: 1 }}
               >
-                Single player
+                {copy.sectionSinglePlayer}
               </Typography>
               <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
                 <ModeCard
-                  title="Daily ladder"
-                  description="Get your streak going."
+                  title={copy.dailyCardTitle}
+                  description={copy.dailyCardDescription}
                   href="/game/daily"
                 />
                 <ModeCard
-                  title="Letter Hop"
-                  description="Reach your target one letter at a time."
+                  title={copy.letterHopCardTitle}
+                  description={copy.letterHopCardDescription}
                   href="/game/letter-hop"
                 />
               </Box>
@@ -155,17 +155,17 @@ export default function HomePage() {
                   mb: 1,
                 }}
               >
-                Two players
+                {copy.sectionTwoPlayers}
               </Typography>
               <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
                 <ModeCard
-                  title="Pass and play"
-                  description="Versus mode on one device."
+                  title={copy.passAndPlayCardTitle}
+                  description={copy.passAndPlayCardDescription}
                   href="/game/local/join"
                 />
                 <ModeCard
-                  title="Play remote"
-                  description="Share a room code and play from anywhere."
+                  title={copy.remoteCardTitle}
+                  description={copy.remoteCardDescription}
                   href="/game/remote"
                 />
               </Box>
@@ -185,9 +185,29 @@ export default function HomePage() {
         }}
       >
         <Typography sx={{ fontFamily: mono, fontSize: 11, color: tokens.inkMuted }}>
-          © Replacle
+          {copy.footerCopyright}
         </Typography>
       </Box>
     </PageShell>
   );
 }
+
+// Display copy for this page: every rendered or announced string.
+const copy = {
+  wordmark: "Replacle",
+  tagline: "A four-letter word ladder. Change one letter at a time.",
+  modesNavAria: "Game modes",
+  sectionSinglePlayer: "Single player",
+  sectionTwoPlayers: "Two players",
+  dailyCardTitle: "Daily ladder",
+  dailyCardDescription: "Get your streak going.",
+  letterHopCardTitle: "Letter Hop",
+  letterHopCardDescription: "Reach your target one letter at a time.",
+  passAndPlayCardTitle: "Pass and play",
+  passAndPlayCardDescription: "Versus mode on one device.",
+  remoteCardTitle: "Play remote",
+  remoteCardDescription: "Share a room code and play from anywhere.",
+  exampleCaption: "Cold to warm in four moves",
+  exampleRungLabel: (index: number) => (index === 0 ? "Start" : `+${index}`),
+  footerCopyright: "\u00A9 Replacle",
+} as const;

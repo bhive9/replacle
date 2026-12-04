@@ -6,6 +6,11 @@ export async function POST() {
     const game = await createRemoteGame();
     return NextResponse.json({ gameId: game.id });
   } catch (err: unknown) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to create game" }, { status: 500 });
+    return NextResponse.json({ error: err instanceof Error ? err.message : copy.createFailed }, { status: 500 });
   }
 }
+
+// Response copy for this route: every string the client can surface.
+const copy = {
+  createFailed: "Failed to create game",
+} as const;

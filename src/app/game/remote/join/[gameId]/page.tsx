@@ -10,7 +10,7 @@ import { display, mono, tokens } from "@/theme";
 
 export default function RemoteJoinPage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<div>{copy.suspenseFallback}</div>}>
       <WaitingRoom />
     </Suspense>
   );
@@ -39,7 +39,7 @@ function SeatStatus({ ready, empty }: { ready: boolean; empty?: boolean }) {
           backgroundColor: empty ? tokens.hairlineStrong : ready ? tokens.success : tokens.inkMuted,
         }}
       />
-      {empty ? "open" : ready ? "ready" : "not ready"}
+      {empty ? copy.seatOpen : ready ? copy.seatReady : copy.seatNotReady}
     </Box>
   );
 }
@@ -79,7 +79,7 @@ function WaitingRoom() {
           body: JSON.stringify(body),
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Could not join room");
+        if (!response.ok) throw new Error(data.error || copy.joinFailedError);
         setGame(data.game);
         if (data.game.status !== "waiting") {
           router.replace(`/game/remote/${gameId}?player=${player}`);
@@ -87,7 +87,7 @@ function WaitingRoom() {
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not join room");
+      setError(err instanceof Error ? err.message : copy.joinFailedError);
     } finally {
       setBusy(false);
     }
@@ -98,10 +98,10 @@ function WaitingRoom() {
   return (
     <PageShell
       maxWidth={960}
-      modeLabel="Remote room"
+      modeLabel={copy.modeLabel}
       headerRight={
         <Button component="a" href="/" variant="text" sx={{ minHeight: 44, fontSize: 13, color: tokens.inkSecondary }}>
-          Leave room
+          {copy.leaveRoom}
         </Button>
       }
     >
@@ -117,10 +117,10 @@ function WaitingRoom() {
             color: tokens.ink,
           }}
         >
-          {myReady ? "You are in. Waiting on your opponent." : "Take a seat."}
+          {myReady ? copy.headingSeated : copy.headingOpen}
         </Typography>
         <Typography sx={{ mt: 1.25, maxWidth: "52ch", fontSize: 15, lineHeight: 1.6, color: tokens.inkSecondary }}>
-          The game starts as soon as both players are ready. Keep this tab open.
+          {copy.intro}
         </Typography>
 
         {(error || streamError) ? (
@@ -159,7 +159,7 @@ function WaitingRoom() {
                 component="h2"
                 sx={{ fontFamily: display, fontSize: 20, fontWeight: 600, letterSpacing: "-0.01em" }}
               >
-                You · Player {player}
+                {copy.yourSeatHeading(player)}
               </Typography>
               <SeatStatus ready={myReady} />
             </Box>
@@ -170,13 +170,13 @@ function WaitingRoom() {
                   {name}
                 </Typography>
                 <Typography sx={{ mt: 0.5, fontSize: 12.5, lineHeight: 1.5, color: tokens.inkSecondary }}>
-                  Ready. The opening word lands when both seats are filled.
+                  {copy.readyNote}
                 </Typography>
               </>
             ) : (
               <>
                 <TextField
-                  label="Your name"
+                  label={copy.yourNameLabel}
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);
@@ -191,7 +191,7 @@ function WaitingRoom() {
                   sx={{ mt: 2, "& .MuiOutlinedInput-root": { height: 52, borderRadius: "10px", backgroundColor: tokens.tile } }}
                 />
                 <Typography sx={{ mt: 1, fontSize: 11.5, lineHeight: 1.5, color: tokens.inkMuted }}>
-                  This is the name your opponent sees
+                  {copy.nameHelperText}
                 </Typography>
                 <Button
                   onClick={() => void ready()}
@@ -200,7 +200,7 @@ function WaitingRoom() {
                   size="large"
                   sx={{ mt: 2, width: "100%" }}
                 >
-                  {busy ? "Getting ready…" : "Ready"}
+                  {busy ? copy.gettingReadyLabel : copy.readyLabel}
                 </Button>
               </>
             )}
@@ -224,7 +224,7 @@ function WaitingRoom() {
                 component="h2"
                 sx={{ fontFamily: display, fontSize: 20, fontWeight: 600, letterSpacing: "-0.01em" }}
               >
-                Opponent · Player {player === 1 ? 2 : 1}
+                {copy.opponentSeatHeading(player === 1 ? 2 : 1)}
               </Typography>
               <SeatStatus ready={opponentReady} empty={!opponentName} />
             </Box>
@@ -235,16 +235,16 @@ function WaitingRoom() {
                     {opponentName}
                   </Typography>
                   <Typography sx={{ mt: 0.5, fontSize: 12.5, lineHeight: 1.5, color: tokens.inkSecondary }}>
-                    {opponentReady ? "Ready and waiting at the table" : "Joined the room. Not ready yet."}
+                    {opponentReady ? copy.opponentReady : copy.opponentNotReady}
                   </Typography>
                 </>
               ) : (
                 <>
                   <Typography sx={{ fontSize: 14, color: tokens.inkSecondary }}>
-                    The other seat is still open
+                    {copy.opponentSeatEmpty}
                   </Typography>
                   <Typography sx={{ mt: 0.5, fontSize: 12, lineHeight: 1.5, color: tokens.inkMuted }}>
-                    Send the room link above. This page updates on its own.
+                    {copy.opponentSeatEmptyHint}
                   </Typography>
                 </>
               )}
@@ -253,9 +253,35 @@ function WaitingRoom() {
         </Box>
 
         <Typography sx={{ mt: 2.5, fontFamily: mono, fontSize: 10, lineHeight: 1.6, color: tokens.inkMuted }}>
-          Both ready → first word dealt → 30 seconds a turn.
+          {copy.flowLine}
         </Typography>
       </Box>
     </PageShell>
   );
 }
+
+// Display copy for this page: every rendered or announced string.
+const copy = {
+  suspenseFallback: "Loading...",
+  seatOpen: "open",
+  seatReady: "ready",
+  seatNotReady: "not ready",
+  joinFailedError: "Could not join room",
+  modeLabel: "Remote room",
+  leaveRoom: "Leave room",
+  headingOpen: "Take a seat.",
+  headingSeated: "You are in. Waiting on your opponent.",
+  intro: "The game starts as soon as both players are ready. Keep this tab open.",
+  yourSeatHeading: (playerNumber: number) => `You \u00b7 Player ${playerNumber}`,
+  readyNote: "Ready. The opening word lands when both seats are filled.",
+  yourNameLabel: "Your name",
+  nameHelperText: "This is the name your opponent sees",
+  readyLabel: "Ready",
+  gettingReadyLabel: "Getting ready\u2026",
+  opponentSeatHeading: (playerNumber: number) => `Opponent \u00b7 Player ${playerNumber}`,
+  opponentReady: "Ready and waiting at the table",
+  opponentNotReady: "Joined the room. Not ready yet.",
+  opponentSeatEmpty: "The other seat is still open",
+  opponentSeatEmptyHint: "Send the room link above. This page updates on its own.",
+  flowLine: "Both ready \u2192 first word dealt \u2192 30 seconds a turn.",
+} as const;

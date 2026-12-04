@@ -12,7 +12,7 @@ import Toast from "@/components/ui/Toast";
  */
 export default function ShareButton({
   getText,
-  label = "Share result",
+  label = copy.shareLabel,
   variant = "outlined",
   size = "large",
 }: {
@@ -34,15 +34,15 @@ export default function ShareButton({
     const text = getText();
     try {
       if (typeof navigator.share === "function") {
-        await navigator.share({ title: "Replacle", text });
+        await navigator.share({ title: copy.shareSheetTitle, text });
         return;
       }
       await navigator.clipboard.writeText(text);
-      flash("Result copied");
+      flash(copy.resultCopiedToast);
     } catch {
       // A dismissed share sheet is the player's choice, not an error.
       if (typeof navigator.share !== "function") {
-        flash("Could not copy the result");
+        flash(copy.resultCopyFailedToast);
       }
     }
   };
@@ -61,3 +61,11 @@ export default function ShareButton({
     </>
   );
 }
+
+// Display copy for this component: every rendered or announced string.
+const copy = {
+  shareLabel: "Share result",
+  shareSheetTitle: "Replacle",
+  resultCopiedToast: "Result copied",
+  resultCopyFailedToast: "Could not copy the result",
+} as const;

@@ -10,7 +10,7 @@ export async function GET(
 
     if (!game) {
       return NextResponse.json(
-        { error: "Game not found" },
+        { error: copy.gameNotFound },
         { status: 404 }
       );
     }
@@ -19,7 +19,7 @@ export async function GET(
   } catch (err: unknown) {
     console.error("getLocalGame error:", err);
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to load game" },
+      { error: err instanceof Error ? err.message : copy.loadFailed },
       { status: 500 }
     );
   }
@@ -35,7 +35,7 @@ export async function PUT(
 
     if (typeof gameState?.id !== "string" || !gameState.id) {
       return NextResponse.json(
-        { error: "Game state must include an id" },
+        { error: copy.missingStateId },
         { status: 400 }
       );
     }
@@ -45,8 +45,16 @@ export async function PUT(
     return NextResponse.json({ success: true });
   } catch (err: unknown) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to save game" },
+      { error: err instanceof Error ? err.message : copy.saveFailed },
       { status: 500 }
     );
   }
 }
+
+// Response copy for this route: every string the client can surface.
+const copy = {
+  gameNotFound: "Game not found",
+  loadFailed: "Failed to load game",
+  missingStateId: "Game state must include an id",
+  saveFailed: "Failed to save game",
+} as const;

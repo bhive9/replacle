@@ -35,9 +35,9 @@ export function buildSoloShareText({
   const start = history[0] ?? "";
   const target = history[history.length - 1] ?? "";
   const headline = hintsUsed
-    ? `${start.toUpperCase()} to ${target.toUpperCase()} in ${moves} moves (par ${par}, with help)`
-    : `${start.toUpperCase()} to ${target.toUpperCase()} in ${moves} moves (par ${par})`;
-  return ["Replacle", headline, ...ladderGrid(history), SITE_URL].join("\n");
+    ? copy.soloHeadlineWithHelp(start, target, moves, par)
+    : copy.soloHeadline(start, target, moves, par);
+  return [copy.soloTitle, headline, ...ladderGrid(history), SITE_URL].join("\n");
 }
 
 export function buildVersusShareText({
@@ -47,8 +47,8 @@ export function buildVersusShareText({
 }: LadderShareInput & { winnerName: string; loserName: string }): string {
   const words = Math.max(history.length, 0);
   return [
-    "Replacle versus",
-    `${winnerName} beat ${loserName} over ${words} words`,
+    copy.versusTitle,
+    copy.versusResult(winnerName, loserName, words),
     ...ladderGrid(history),
     SITE_URL,
   ].join("\n");
@@ -70,16 +70,33 @@ export function buildDailyShareText({
   const start = history[0] ?? "";
   const target = history[history.length - 1] ?? "";
   const summary = [
-    `${start.toUpperCase()} to ${target.toUpperCase()} in ${moves} moves (par ${par})`,
-    hintsUsed ? "with help" : null,
-    streak >= 2 ? `\u{1F525} ${streak}-day streak` : null,
+    copy.dailySummary(start, target, moves, par),
+    hintsUsed ? copy.dailyWithHelp : null,
+    streak >= 2 ? copy.dailyStreak(streak) : null,
   ]
     .filter(Boolean)
     .join(", ");
   return [
-    `Replacle Daily #${dayNumber}`,
+    copy.dailyTitle(dayNumber),
     summary,
     ...ladderGrid(history),
     SITE_URL,
   ].join("\n");
 }
+
+// Display copy for this module: every string the player sees in a shared result.
+const copy = {
+  soloTitle: "Replacle",
+  soloHeadline: (start: string, target: string, moves: number, par: number) =>
+    `${start.toUpperCase()} to ${target.toUpperCase()} in ${moves} moves (par ${par})`,
+  soloHeadlineWithHelp: (start: string, target: string, moves: number, par: number) =>
+    `${start.toUpperCase()} to ${target.toUpperCase()} in ${moves} moves (par ${par}, with help)`,
+  versusTitle: "Replacle versus",
+  versusResult: (winnerName: string, loserName: string, words: number) =>
+    `${winnerName} beat ${loserName} over ${words} words`,
+  dailyTitle: (dayNumber: number) => `Replacle Daily #${dayNumber}`,
+  dailySummary: (start: string, target: string, moves: number, par: number) =>
+    `${start.toUpperCase()} to ${target.toUpperCase()} in ${moves} moves (par ${par})`,
+  dailyWithHelp: "with help",
+  dailyStreak: (streak: number) => `\u{1F525} ${streak}-day streak`,
+} as const;

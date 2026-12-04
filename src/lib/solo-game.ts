@@ -150,12 +150,19 @@ export function validateSoloMove(
   dictionary: Set<string>
 ): SoloMoveResult {
   const w = word.trim().toLowerCase();
-  if (w.length !== 4) return { accepted: false, error: "Word must be 4 letters long" };
+  if (w.length !== 4) return { accepted: false, error: copy.tooShort };
   const seenAt = history.indexOf(w);
   if (seenAt !== -1) return { accepted: true, won: false, rewindTo: seenAt };
-  if (!dictionary.has(w)) return { accepted: false, error: "That's not in my dictionary" };
+  if (!dictionary.has(w)) return { accepted: false, error: copy.notInDictionary };
   if (!isOneLetterDifferent(history[history.length - 1], w)) {
-    return { accepted: false, error: "Must change exactly one letter" };
+    return { accepted: false, error: copy.mustChangeOneLetter };
   }
   return { accepted: true, won: w === target };
 }
+
+// Display copy for this module: every string shown to the player.
+const copy = {
+  tooShort: "Word must be 4 letters long",
+  notInDictionary: "That's not in my dictionary",
+  mustChangeOneLetter: "Must change exactly one letter",
+} as const;

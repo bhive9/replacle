@@ -4,14 +4,14 @@ import { display, mono, tokens } from "@/theme";
 
 interface RulesCardProps {
   title?: string;
-  rules: string[];
+  rules: readonly string[];
   note?: string;
   /** Optional action line under the rules, e.g. a hint button. */
   action?: ReactNode;
 }
 
 /** Compact rules reminder for the game rail. Numbered, not decorated. */
-export default function RulesCard({ title = "House rules", rules, note, action }: RulesCardProps) {
+export default function RulesCard({ title = copy.houseRulesTitle, rules, note, action }: RulesCardProps) {
   return (
     <Paper
       component="section"
@@ -56,3 +56,8 @@ export default function RulesCard({ title = "House rules", rules, note, action }
     </Paper>
   );
 }
+
+// Display copy for this component: every rendered or announced string.
+const copy = {
+  houseRulesTitle: "House rules",
+} as const;

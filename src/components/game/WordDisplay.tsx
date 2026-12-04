@@ -19,10 +19,15 @@ export default function WordDisplay({ word, previous, highlightChanged = true, s
   const changed = highlightChanged && previous ? changedLetterIndex(previous, word) : -1;
 
   return (
-    <Box component="section" aria-label={`Current word ${word.toUpperCase()}`} sx={{ textAlign: "center", py: { xs: 0.5, sm: 0.75 } }}>
+    <Box component="section" aria-label={copy.currentWordAria(word)} sx={{ textAlign: "center", py: { xs: 0.5, sm: 0.75 } }}>
       <Box sx={{ display: "flex", justifyContent: "center" }}>
         <TileRow word={word} size={size} changedIndex={changed} gap={0.75} />
       </Box>
     </Box>
   );
 }
+
+// Display copy for this component: every rendered or announced string.
+const copy = {
+  currentWordAria: (word: string) => `Current word ${word.toUpperCase()}`,
+} as const;

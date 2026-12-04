@@ -17,7 +17,7 @@ export default function LadderPath({ words, maxHeight = 280, size = "xs" }: Ladd
   return (
     <Box
       component="ol"
-      aria-label="Completed ladder"
+      aria-label={copy.ladderAria}
       sx={{
         listStyle: "none",
         p: 0,
@@ -50,3 +50,8 @@ export default function LadderPath({ words, maxHeight = 280, size = "xs" }: Ladd
     </Box>
   );
 }
+
+// Display copy for this component: every rendered or announced string.
+const copy = {
+  ladderAria: "Completed ladder",
+} as const;

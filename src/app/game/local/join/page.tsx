@@ -13,7 +13,7 @@ const EXAMPLE = ["cold", "cord", "card", "ward", "warm"];
 
 export default function LocalGameJoin() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<div>{copy.suspenseFallback}</div>}>
       <LocalGameJoinInner />
     </Suspense>
   );
@@ -49,18 +49,18 @@ function LocalGameJoinInner() {
         router.push(`/game/local/${gameId}`);
       } else {
         console.error("Failed to start game");
-        setError("Could not start the game. Try again.");
+        setError(copy.startFailedError);
       }
     } catch (err) {
       console.error("Error starting game", err);
-      setError("Could not reach the server. Try again.");
+      setError(copy.serverUnreachableError);
     } finally {
       setIsStarting(false);
     }
   };
 
   return (
-    <PageShell maxWidth={1000} modeLabel="Pass and play">
+    <PageShell maxWidth={1000} modeLabel={copy.modeLabel}>
       <Box
         component="main"
         sx={{
@@ -84,10 +84,10 @@ function LocalGameJoinInner() {
               color: tokens.ink,
             }}
           >
-            Versus mode
+            {copy.heading}
           </Typography>
           <Typography sx={{ mt: 1.5, maxWidth: "48ch", fontSize: 15.5, lineHeight: 1.6, color: tokens.inkSecondary }}>
-            Pass the device after each move.
+            {copy.intro}
           </Typography>
 
           <Paper
@@ -107,9 +107,9 @@ function LocalGameJoinInner() {
                 component="h2"
                 sx={{ fontFamily: display, fontSize: 22, fontWeight: 600, letterSpacing: "-0.01em" }}
               >
-                Set the seats
+                {copy.seatsHeading}
               </Typography>
-              <Typography sx={{ fontFamily: mono, fontSize: 10, color: tokens.inkMuted }}>2 players</Typography>
+              <Typography sx={{ fontFamily: mono, fontSize: 10, color: tokens.inkMuted }}>{copy.seatsCount}</Typography>
             </Box>
 
             {error ? (
@@ -122,7 +122,7 @@ function LocalGameJoinInner() {
               <Box>
                 <TextField
                   id="player1-name"
-                  label="Player 1 name"
+                  label={copy.player1NameLabel}
                   value={player1Name}
                   onChange={(e) => {
                     setPlayer1Name(e.target.value);
@@ -133,7 +133,7 @@ function LocalGameJoinInner() {
                   }}
                   fullWidth
                   autoComplete="off"
-                  helperText="Moves first"
+                  helperText={copy.player1HelperText}
                   slotProps={{ htmlInput: { maxLength: 20 } }}
                   sx={{
                     "& .MuiOutlinedInput-root": {
@@ -148,7 +148,7 @@ function LocalGameJoinInner() {
               <Box>
                 <TextField
                   id="player2-name"
-                  label="Player 2 name"
+                  label={copy.player2NameLabel}
                   value={player2Name}
                   onChange={(e) => {
                     setPlayer2Name(e.target.value);
@@ -159,7 +159,7 @@ function LocalGameJoinInner() {
                   }}
                   fullWidth
                   autoComplete="off"
-                  helperText="Takes the second turn"
+                  helperText={copy.player2HelperText}
                   slotProps={{ htmlInput: { maxLength: 20 } }}
                   sx={{
                     "& .MuiOutlinedInput-root": {
@@ -182,7 +182,7 @@ function LocalGameJoinInner() {
               endIcon={<ArrowForwardRoundedIcon sx={{ fontSize: "18px !important" }} />}
               sx={{ mt: 2.5, height: 52 }}
             >
-              {isStarting ? "Starting…" : "Start game"}
+              {isStarting ? copy.startingLabel : copy.startLabel}
             </Button>
           </Paper>
         </Box>
@@ -199,7 +199,7 @@ function LocalGameJoinInner() {
             }}
           >
             <Typography id="example-heading" sx={{ fontFamily: mono, fontSize: 10, letterSpacing: "0.04em", color: tokens.inkMuted }}>
-              A ladder looks like this
+              {copy.exampleHeading}
             </Typography>
             <Box sx={{ mt: 1.75, display: "flex", flexDirection: "column", gap: 1 }}>
               {EXAMPLE.map((word, i) => (
@@ -213,7 +213,7 @@ function LocalGameJoinInner() {
                   />
                   <Box aria-hidden="true" sx={{ flex: 1, borderBottom: "1px dashed " + tokens.hairline }} />
                   <Typography sx={{ fontFamily: mono, fontSize: 10, color: tokens.inkMuted }}>
-                    {i === 0 ? "Start" : `Move ${i}`}
+                    {copy.exampleRungLabel(i)}
                   </Typography>
                 </Box>
               ))}
@@ -235,10 +235,10 @@ function LocalGameJoinInner() {
               component="h2"
               sx={{ fontFamily: display, fontSize: 20, fontWeight: 600, letterSpacing: "-0.01em" }}
             >
-              Instructions
+              {copy.instructionsHeading}
             </Typography>
             <Box sx={{ mt: 1.5, display: "grid", gap: 1.25 }}>
-              {["30 seconds per turn", "One letter changes per move", "Four-letter words only"].map((rule, i) => (
+              {copy.instructions.map((rule, i) => (
                 <Box key={rule} sx={{ display: "flex", gap: 1.5, alignItems: "baseline" }}>
                   <Typography sx={{ fontFamily: mono, fontSize: 10, color: tokens.accentInk, minWidth: 18 }}>
                     {String(i + 1).padStart(2, "0")}
@@ -253,3 +253,25 @@ function LocalGameJoinInner() {
     </PageShell>
   );
 }
+
+// Display copy for this page: every rendered or announced string.
+const copy = {
+  suspenseFallback: "Loading...",
+  modeLabel: "Pass and play",
+  heading: "Versus mode",
+  intro: "Pass the device after each move.",
+  seatsHeading: "Set the seats",
+  seatsCount: "2 players",
+  player1NameLabel: "Player 1 name",
+  player1HelperText: "Moves first",
+  player2NameLabel: "Player 2 name",
+  player2HelperText: "Takes the second turn",
+  startLabel: "Start game",
+  startingLabel: "Starting\u2026",
+  startFailedError: "Could not start the game. Try again.",
+  serverUnreachableError: "Could not reach the server. Try again.",
+  exampleHeading: "A ladder looks like this",
+  exampleRungLabel: (index: number) => (index === 0 ? "Start" : `Move ${index}`),
+  instructionsHeading: "Instructions",
+  instructions: ["30 seconds per turn", "One letter changes per move", "Four-letter words only"],
+} as const;

@@ -58,11 +58,11 @@ function RemoteGameInner() {
         body: JSON.stringify(body),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Request failed");
+      if (!response.ok) throw new Error(data.error || copy.requestFailed);
       setGame(data.game);
       if (endpoint === "move") setInput("");
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Request failed");
+      setActionError(err instanceof Error ? err.message : copy.requestFailed);
     } finally {
       setBusy(false);
     }
@@ -81,11 +81,11 @@ function RemoteGameInner() {
         </GamePageContainer>
       );
     }
-    return <LoadingBoard message="Joining the table…" />;
+    return <LoadingBoard message={copy.joiningTheTable} />;
   }
 
   if (game.status === "waiting" || !game.history.length) {
-    return <LoadingBoard message="Dealing the first word…" />;
+    return <LoadingBoard message={copy.dealingFirstWord} />;
   }
 
   if (game.status === "game_over") {
@@ -111,13 +111,13 @@ function RemoteGameInner() {
   const currentPlayerName = game.currentPlayer === 1 ? game.player1Name : game.player2Name;
   const timedOut = timedOutForTurn !== null && timedOutForTurn === game.turnStartTime;
   const isMyTurn = game.currentPlayer === player && !timedOut;
-  const players: [string, string] = [game.player1Name ?? "Player 1", game.player2Name ?? "Player 2"];
+  const players: [string, string] = [game.player1Name ?? copy.fallbackPlayer1, game.player2Name ?? copy.fallbackPlayer2];
 
   const turnNote = timedOut
-    ? "Time is up. Waiting for the result."
+    ? copy.turnNoteTimeout
     : isMyTurn
-      ? "Your move. Change one letter."
-      : `Waiting for ${currentPlayerName ?? "your opponent"}.`;
+      ? copy.turnNoteYours
+      : copy.turnNoteWaiting(currentPlayerName);
 
   return (
     <GamePageContainer>
@@ -141,7 +141,7 @@ function RemoteGameInner() {
       >
         <Box
           component="section"
-          aria-label="Ladder board"
+          aria-label={copy.boardAria}
           sx={{
             width: "100%",
             maxWidth: 720,
@@ -162,7 +162,7 @@ function RemoteGameInner() {
             >
               <Box
                 role="group"
-                aria-label={`Turn: ${currentPlayerName} to move`}
+                aria-label={copy.turnGroupAria(currentPlayerName)}
                 sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}
               >
                 <Typography
@@ -176,7 +176,7 @@ function RemoteGameInner() {
                     flexShrink: 0,
                   }}
                 >
-                  Now playing
+                  {copy.nowPlaying}
                 </Typography>
                 <Typography
                   sx={{
@@ -188,14 +188,14 @@ function RemoteGameInner() {
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {timedOut ? "Time is up" : isMyTurn ? `${currentPlayerName} (you)` : currentPlayerName}
+                  {timedOut ? copy.timeIsUp : isMyTurn ? copy.youAndName(currentPlayerName) : currentPlayerName}
                 </Typography>
               </Box>
 
               <Button
                 onClick={() => void action("restart")}
                 disabled={busy}
-                aria-label="New game"
+                aria-label={copy.newGameAria}
                 variant="outlined"
                 startIcon={<RefreshRoundedIcon sx={{ fontSize: "18px !important" }} />}
                 sx={{
@@ -212,7 +212,7 @@ function RemoteGameInner() {
                   component="span"
                   sx={{ display: "none", "@media (min-width:480px)": { display: "inline" } }}
                 >
-                  New game
+                  {copy.newGameLabel}
                 </Box>
               </Button>
             </Box>
@@ -259,7 +259,7 @@ function RemoteGameInner() {
                     lineHeight: 1.4,
                   }}
                 >
-                  Moves {game.history.length - 1}
+                  {copy.movesCount(game.history.length - 1)}
                 </Box>
               }
             />
@@ -276,24 +276,20 @@ function RemoteGameInner() {
               disabled={!isMyTurn || busy}
               error={actionError || null}
               onClearError={() => setActionError("")}
-              helperText={busy ? "Sending your move\u2026" : turnNote}
+              helperText={busy ? copy.sendingMove : turnNote}
             />
           </Box>
         </Box>
 
         <Box
           component="section"
-          aria-label="Instructions"
+          aria-label={copy.rulesSectionAria}
           sx={{ width: "100%", maxWidth: 720, mt: 3 }}
         >
           <RulesCard
-            title="Instructions"
-            rules={[
-              "Change exactly one letter on your turn.",
-              "Make a real four-letter word with no repeats.",
-              "Thirty seconds a turn. The board updates live.",
-            ]}
-            note={`Room ${String(gameId).toUpperCase()} \u00b7 you are Player ${player}. Keep this tab open.`}
+            title={copy.rulesTitle}
+            rules={copy.rules}
+            note={copy.rulesNote(String(gameId), player)}
           />
         </Box>
       </Box>
@@ -303,8 +299,39 @@ function RemoteGameInner() {
 
 export default function RemoteGamePage() {
   return (
-    <Suspense fallback={<div>Loading game...</div>}>
+    <Suspense fallback={<div>{copy.suspenseFallback}</div>}>
       <RemoteGameInner />
     </Suspense>
   );
 }
+
+// Display copy for this page: every rendered or announced string.
+const copy = {
+  suspenseFallback: "Loading game...",
+  joiningTheTable: "Joining the table\u2026",
+  dealingFirstWord: "Dealing the first word\u2026",
+  requestFailed: "Request failed",
+  fallbackPlayer1: "Player 1",
+  fallbackPlayer2: "Player 2",
+  turnNoteTimeout: "Time is up. Waiting for the result.",
+  turnNoteYours: "Your move. Change one letter.",
+  turnNoteWaiting: (playerName: string | null | undefined) => `Waiting for ${playerName ?? "your opponent"}.`,
+  boardAria: "Ladder board",
+  turnGroupAria: (playerName: string | null) => `Turn: ${playerName} to move`,
+  nowPlaying: "Now playing",
+  timeIsUp: "Time is up",
+  youAndName: (playerName: string | null) => `${playerName} (you)`,
+  newGameLabel: "New game",
+  newGameAria: "New game",
+  movesCount: (moves: number) => `Moves ${moves}`,
+  sendingMove: "Sending your move\u2026",
+  rulesSectionAria: "Instructions",
+  rulesTitle: "Instructions",
+  rules: [
+    "Change exactly one letter on your turn.",
+    "Make a real four-letter word with no repeats.",
+    "Thirty seconds a turn. The board updates live.",
+  ],
+  rulesNote: (roomCode: string, playerNumber: number) =>
+    `Room ${roomCode.toUpperCase()} \u00b7 you are Player ${playerNumber}. Keep this tab open.`,
+} as const;

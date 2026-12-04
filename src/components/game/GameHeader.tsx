@@ -43,7 +43,7 @@ export default function GameHeader({
           <Button
             component={Link}
             href="/"
-            aria-label="Home"
+            aria-label={copy.homeAria}
             variant="text"
             startIcon={<HomeRoundedIcon sx={{ fontSize: "18px !important" }} />}
             sx={{
@@ -63,7 +63,7 @@ export default function GameHeader({
               component="span"
               sx={{ display: "none", "@media (min-width:480px)": { display: "inline" } }}
             >
-              Home
+              {copy.home}
             </Box>
           </Button>
         ) : null}
@@ -71,7 +71,7 @@ export default function GameHeader({
           <Button
             onClick={onNewGame}
             disabled={newGameDisabled}
-            aria-label="New game"
+            aria-label={copy.newGameAria}
             variant="outlined"
             startIcon={<RefreshRoundedIcon sx={{ fontSize: "18px !important" }} />}
             sx={{
@@ -88,7 +88,7 @@ export default function GameHeader({
               component="span"
               sx={{ display: "none", "@media (min-width:480px)": { display: "inline" } }}
             >
-              New game
+              {copy.newGame}
             </Box>
           </Button>
         ) : null}
@@ -96,3 +96,11 @@ export default function GameHeader({
     </Box>
   );
 }
+
+// Display copy for this component: every rendered or announced string.
+const copy = {
+  home: "Home",
+  homeAria: "Home",
+  newGame: "New game",
+  newGameAria: "New game",
+} as const;

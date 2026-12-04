@@ -204,8 +204,8 @@ function LocalGameInner() {
         <GameHeader onNewGame={() => {}} showNewGame={false} />
         <Box sx={{ flex: 1, display: "grid", placeItems: "center" }} role="status">
           <Box sx={{ textAlign: "center" }}>
-            <Typography sx={{ fontFamily: mono, fontSize: 11, color: tokens.inkMuted }}>Setting the table</Typography>
-            <Typography sx={{ mt: 1, fontSize: 14, color: tokens.inkSecondary }}>Loading the word list…</Typography>
+            <Typography sx={{ fontFamily: mono, fontSize: 11, color: tokens.inkMuted }}>{copy.setupTitle}</Typography>
+            <Typography sx={{ mt: 1, fontSize: 14, color: tokens.inkSecondary }}>{copy.loadingDictionary}</Typography>
           </Box>
         </Box>
       </GamePageContainer>
@@ -217,7 +217,7 @@ function LocalGameInner() {
       <GamePageContainer>
         <GameHeader onNewGame={() => {}} showNewGame={false} />
         <Box sx={{ flex: 1, display: "grid", placeItems: "center" }}>
-          <Typography sx={{ fontSize: 16, color: tokens.inkSecondary }}>Game not found.</Typography>
+          <Typography sx={{ fontSize: 16, color: tokens.inkSecondary }}>{copy.gameNotFound}</Typography>
         </Box>
       </GamePageContainer>
     );
@@ -245,8 +245,8 @@ function LocalGameInner() {
         <GameHeader onNewGame={startNewGame} showNewGame={false} />
         <Box sx={{ flex: 1, display: "grid", placeItems: "center" }} role="status">
           <Box sx={{ textAlign: "center" }}>
-            <Typography sx={{ fontFamily: mono, fontSize: 11, color: tokens.inkMuted }}>Setting the table</Typography>
-            <Typography sx={{ mt: 1, fontSize: 14, color: tokens.inkSecondary }}>Choosing a starting word…</Typography>
+            <Typography sx={{ fontFamily: mono, fontSize: 11, color: tokens.inkMuted }}>{copy.setupTitle}</Typography>
+            <Typography sx={{ mt: 1, fontSize: 14, color: tokens.inkSecondary }}>{copy.choosingStartWord}</Typography>
           </Box>
         </Box>
       </GamePageContainer>
@@ -274,7 +274,7 @@ function LocalGameInner() {
       >
         <Box
           component="section"
-          aria-label="Ladder board"
+          aria-label={copy.boardAria}
           sx={{
             width: "100%",
             maxWidth: 720,
@@ -295,7 +295,7 @@ function LocalGameInner() {
             >
               <Box
                 role="group"
-                aria-label={`Turn: ${currentPlayerName} to move`}
+                aria-label={copy.turnGroupAria(currentPlayerName)}
                 sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}
               >
                 <Typography
@@ -309,7 +309,7 @@ function LocalGameInner() {
                     flexShrink: 0,
                   }}
                 >
-                  Now playing
+                  {copy.nowPlaying}
                 </Typography>
                 <Typography
                   sx={{
@@ -327,7 +327,7 @@ function LocalGameInner() {
 
               <Button
                 onClick={startNewGame}
-                aria-label="New game"
+                aria-label={copy.newGameAria}
                 variant="outlined"
                 startIcon={<RefreshRoundedIcon sx={{ fontSize: "18px !important" }} />}
                 sx={{
@@ -344,7 +344,7 @@ function LocalGameInner() {
                   component="span"
                   sx={{ display: "none", "@media (min-width:480px)": { display: "inline" } }}
                 >
-                  New game
+                  {copy.newGameLabel}
                 </Box>
               </Button>
             </Box>
@@ -389,7 +389,7 @@ function LocalGameInner() {
                     lineHeight: 1.4,
                   }}
                 >
-                  Moves {gameState.history.length - 1}
+                  {copy.movesCount(gameState.history.length - 1)}
                 </Box>
               }
             />
@@ -409,17 +409,10 @@ function LocalGameInner() {
 
         <Box
           component="section"
-          aria-label="Instructions"
+          aria-label={copy.rulesSectionAria}
           sx={{ width: "100%", maxWidth: 720, mt: 3 }}
         >
-          <RulesCard
-            title="Instructions"
-            rules={[
-              "Change exactly one letter, then pass the device.",
-              "Make a real four-letter word with no repeats.",
-              "Thirty seconds a turn. Run out and the turn is lost.",
-            ]}
-          />
+          <RulesCard title={copy.rulesTitle} rules={copy.rules} />
         </Box>
       </Box>
     </GamePageContainer>
@@ -428,8 +421,30 @@ function LocalGameInner() {
 
 export default function LocalGame() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<div>{copy.suspenseFallback}</div>}>
       <LocalGameInner />
     </Suspense>
   );
 }
+
+// Display copy for this page: every rendered or announced string.
+const copy = {
+  suspenseFallback: "Loading...",
+  boardAria: "Ladder board",
+  turnGroupAria: (playerName: string) => `Turn: ${playerName} to move`,
+  nowPlaying: "Now playing",
+  newGameLabel: "New game",
+  newGameAria: "New game",
+  movesCount: (moves: number) => `Moves ${moves}`,
+  setupTitle: "Setting the table",
+  loadingDictionary: "Loading the word list\u2026",
+  choosingStartWord: "Choosing a starting word\u2026",
+  gameNotFound: "Game not found.",
+  rulesSectionAria: "Instructions",
+  rulesTitle: "Instructions",
+  rules: [
+    "Change exactly one letter, then pass the device.",
+    "Make a real four-letter word with no repeats.",
+    "Thirty seconds a turn. Run out and the turn is lost.",
+  ],
+} as const;

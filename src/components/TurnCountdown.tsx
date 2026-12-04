@@ -36,7 +36,7 @@ export default function TurnCountdown({
   tickMs = 1000,
   rounding = "floor",
   onTimeout,
-  suffix = "s",
+  suffix = copy.secondsSuffix,
   showBar = false,
   compact = false,
 }: TurnCountdownProps) {
@@ -89,7 +89,7 @@ export default function TurnCountdown({
       {showBar ? (
         <Box
           role="progressbar"
-          aria-label="Time remaining"
+          aria-label={copy.timeRemainingAria}
           aria-valuemin={0}
           aria-valuemax={TURN_TIME_LIMIT}
           aria-valuenow={remaining}
@@ -118,3 +118,9 @@ export default function TurnCountdown({
     </Box>
   );
 }
+
+// Display copy for this component: every rendered or announced string.
+const copy = {
+  secondsSuffix: "s",
+  timeRemainingAria: "Time remaining",
+} as const;

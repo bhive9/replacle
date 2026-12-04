@@ -7,14 +7,13 @@ import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import PageShell from "@/components/ui/PageShell";
 import { display, mono, tokens } from "@/theme";
 
-const steps = [
-  ["01", "Create a room", "We make a short code and an invite link."],
-  ["02", "Send the code", "Your opponent opens the link on their own device."],
-  ["03", "Take turns", "Thirty seconds a move. The ladder is shared live."],
-];
+
 
 export default function RemoteHub() {
   const router = useRouter();
+  const steps: [string, string, string][] = copy.steps.map(
+    (step, index) => [copy.stepNumber(index), step.title, step.body]
+  );
   const [roomId, setRoomId] = useState("");
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
@@ -42,7 +41,7 @@ export default function RemoteHub() {
   const handleJoin = () => {
     const id = roomId.trim().toLowerCase();
     if (!/^[a-z0-9]{4,8}$/.test(id)) {
-      setError("Room codes are 4 to 8 letters or digits.");
+      setError(copy.roomCodeError);
       return;
     }
     setError("");
@@ -50,7 +49,7 @@ export default function RemoteHub() {
   };
 
   return (
-    <PageShell modeLabel="Play remote">
+    <PageShell modeLabel={copy.modeLabel}>
       <Box
         component="main"
         sx={{
@@ -74,13 +73,12 @@ export default function RemoteHub() {
               color: tokens.ink,
             }}
           >
-            Two devices,{" "}
+            {copy.headlineLine1}{" "}
             <br />
-            one ladder.
+            {copy.headlineLine2}
           </Typography>
           <Typography sx={{ mt: 2, maxWidth: "44ch", fontSize: 16, lineHeight: 1.65, color: tokens.inkSecondary }}>
-            Create a room, send the code, and take turns from wherever you are. The board updates as each word
-            lands.
+            {copy.intro}
           </Typography>
 
           <Box component="ol" sx={{ listStyle: "none", p: 0, m: 0, mt: 4, display: "grid", gap: 1.75 }}>
@@ -118,10 +116,10 @@ export default function RemoteHub() {
               component="h2"
               sx={{ fontFamily: display, fontSize: 26, fontWeight: 600, letterSpacing: "-0.02em" }}
             >
-              Join a room
+              {copy.joinHeading}
             </Typography>
             <Typography sx={{ mt: 0.5, fontSize: 13, lineHeight: 1.55, color: tokens.inkSecondary }}>
-              Enter the code your opponent sent you.
+              {copy.joinIntro}
             </Typography>
 
             {error ? (
@@ -140,8 +138,8 @@ export default function RemoteHub() {
               }}
             >
               <TextField
-                label="Room code"
-                placeholder="K7QP"
+                label={copy.roomCodeLabel}
+                placeholder={copy.roomCodePlaceholder}
                 value={roomId}
                 onChange={(e) => {
                   setRoomId(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8));
@@ -175,11 +173,11 @@ export default function RemoteHub() {
                   flexShrink: 0,
                 }}
               >
-                Join
+                {copy.joinLabel}
               </Button>
             </Box>
             <Typography sx={{ mt: 1, fontFamily: mono, fontSize: 10, color: tokens.inkMuted }}>
-              4–8 letters or digits. Case does not matter.
+              {copy.roomCodeHint}
             </Typography>
           </Paper>
 
@@ -208,10 +206,10 @@ export default function RemoteHub() {
                   component="h2"
                   sx={{ fontFamily: display, fontSize: 20, fontWeight: 600, letterSpacing: "-0.01em" }}
                 >
-                  Start a room
+                  {copy.createHeading}
                 </Typography>
                 <Typography sx={{ mt: 0.5, fontSize: 12.5, lineHeight: 1.5, color: tokens.inkSecondary, maxWidth: "34ch" }}>
-                  You will get a code to share. Player 1 moves first.
+                  {copy.createIntro}
                 </Typography>
               </Box>
               <Button
@@ -226,7 +224,7 @@ export default function RemoteHub() {
                   width: { xs: "100%", sm: "auto" },
                 }}
               >
-                {creating ? "Creating…" : "Create room"}
+                {creating ? copy.creatingLabel : copy.createLabel}
               </Button>
             </Box>
           </Paper>
@@ -235,3 +233,28 @@ export default function RemoteHub() {
     </PageShell>
   );
 }
+
+// Display copy for this page: every rendered or announced string.
+const copy = {
+  modeLabel: "Play remote",
+  headlineLine1: "Two devices,",
+  headlineLine2: "one ladder.",
+  intro: "Create a room, send the code, and take turns from wherever you are. The board updates as each word lands.",
+  steps: [
+    { title: "Create a room", body: "We make a short code and an invite link." },
+    { title: "Send the code", body: "Your opponent opens the link on their own device." },
+    { title: "Take turns", body: "Thirty seconds a move. The ladder is shared live." },
+  ],
+  stepNumber: (index: number) => String(index + 1).padStart(2, "0"),
+  joinHeading: "Join a room",
+  joinIntro: "Enter the code your opponent sent you.",
+  roomCodeLabel: "Room code",
+  roomCodePlaceholder: "K7QP",
+  joinLabel: "Join",
+  roomCodeHint: "4\u20138 letters or digits. Case does not matter.",
+  roomCodeError: "Room codes are 4 to 8 letters or digits.",
+  createHeading: "Start a room",
+  createIntro: "You will get a code to share. Player 1 moves first.",
+  createLabel: "Create room",
+  creatingLabel: "Creating\u2026",
+} as const;

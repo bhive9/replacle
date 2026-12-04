@@ -38,8 +38,7 @@ export default function GameOverScreen({
     headingRef.current?.focus();
   }, []);
 
-  const reasonCopy =
-    reason === "timeout" ? `${loserName} ran out of time` : `No valid moves left for ${loserName}`;
+  const reasonCopy = copy.endReason(reason, loserName);
 
   return (
     <GamePageContainer>
@@ -61,7 +60,7 @@ export default function GameOverScreen({
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <Box aria-hidden="true" sx={{ width: 18, height: 2, backgroundColor: tokens.primary }} />
             <Typography sx={{ fontFamily: mono, fontSize: 11, letterSpacing: "0.04em", color: tokens.inkSecondary }}>
-              Game over
+              {copy.gameOverBadge}
             </Typography>
           </Box>
 
@@ -81,18 +80,18 @@ export default function GameOverScreen({
               "&:focus-visible": { outline: "none" },
             }}
           >
-            {winnerName} wins
+            {copy.winnerLine(winnerName)}
           </Typography>
 
           <Typography sx={{ mt: 1.5, fontSize: 16, color: tokens.inkSecondary }}>{reasonCopy}</Typography>
           <Typography sx={{ mt: 0.5, fontFamily: mono, fontSize: 11, color: tokens.inkMuted }}>
-            Total words played: {totalWords}
+            {copy.totalWords(totalWords)}
           </Typography>
 
           {history && history.length > 0 ? (
             <Box sx={{ mt: 3.5, pt: 2.5, borderTop: "1px solid " + tokens.hairline }}>
               <Typography sx={{ fontFamily: mono, fontSize: 10, letterSpacing: "0.04em", color: tokens.inkMuted, mb: 1.5 }}>
-                Final ladder
+                {copy.finalLadder}
               </Typography>
               <LadderPath words={history} maxHeight={300} size="md" />
             </Box>
@@ -106,7 +105,7 @@ export default function GameOverScreen({
               disabled={playAgainDisabled}
               startIcon={<RefreshRoundedIcon sx={{ fontSize: "18px !important" }} />}
             >
-              Play again
+              {copy.playAgain}
             </Button>
             {history && history.length > 1 ? (
               <ShareButton
@@ -116,7 +115,7 @@ export default function GameOverScreen({
               />
             ) : null}
             <Button component={Link} href="/" variant="outlined" size="large">
-              Home
+              {copy.home}
             </Button>
           </Box>
         </Box>
@@ -124,3 +123,15 @@ export default function GameOverScreen({
     </GamePageContainer>
   );
 }
+
+// Display copy for this component: every rendered or announced string.
+const copy = {
+  gameOverBadge: "Game over",
+  winnerLine: (winnerName: string) => `${winnerName} wins`,
+  endReason: (reason: "timeout" | "no_moves" | null, loserName: string) =>
+    reason === "timeout" ? `${loserName} ran out of time` : `No valid moves left for ${loserName}`,
+  totalWords: (totalWords: number) => `Total words played: ${totalWords}`,
+  finalLadder: "Final ladder",
+  playAgain: "Play again",
+  home: "Home",
+} as const;

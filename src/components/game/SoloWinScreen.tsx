@@ -35,7 +35,7 @@ export default function SoloWinScreen({
   hintsUsed,
   onPlayAgain,
   history,
-  againLabel = "New puzzle",
+  againLabel = copy.newPuzzleLabel,
   shareText,
 }: SoloWinScreenProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -81,7 +81,7 @@ export default function SoloWinScreen({
                   <CheckRoundedIcon sx={{ fontSize: 14 }} />
                 </Box>
                 <Typography sx={{ fontFamily: mono, fontSize: 11, letterSpacing: "0.04em", color: tokens.inkSecondary }}>
-                  Ladder complete
+                  {copy.completeBadge}
                 </Typography>
               </Box>
 
@@ -101,26 +101,25 @@ export default function SoloWinScreen({
                   "&:focus-visible": { outline: "none" },
                 }}
               >
-                You made it to {target.toUpperCase()}
+                {copy.madeItTo(target)}
               </Typography>
 
               <Typography sx={{ mt: 1.5, fontSize: 16, color: tokens.inkSecondary }}>
-                Solved in {moves} {moves === 1 ? "move" : "moves"}
-                {hintsUsed ? ` with ${hintsUsed} ${hintsUsed === 1 ? "hint" : "hints"}` : ""} par was {par}.
+                {copy.solvedIn(moves, hintsUsed, par)}
               </Typography>
               {moves === par && !hintsUsed ? (
                 <Typography sx={{ mt: 0.75, fontSize: 14, fontWeight: 600, color: tokens.success }}>
-                  Perfect ladder
+                  {copy.perfectLadder}
                 </Typography>
               ) : null}
               {moves === par && hintsUsed ? (
                 <Typography sx={{ mt: 0.75, fontSize: 13, color: tokens.inkMuted }}>
-                  Par, with help
+                  {copy.parWithHelp}
                 </Typography>
               ) : null}
               {moves > par ? (
                 <Typography sx={{ mt: 0.5, fontSize: 13, color: tokens.inkMuted }}>
-                  A shorter ladder exists {par} moves
+                  {copy.shorterLadderExists(par)}
                 </Typography>
               ) : null}
 
@@ -143,7 +142,7 @@ export default function SoloWinScreen({
                   />
                 ) : null}
                 <Button component={Link} href="/" variant="outlined" size="large">
-                  Home
+                  {copy.home}
                 </Button>
               </Box>
             </Box>
@@ -158,7 +157,7 @@ export default function SoloWinScreen({
                 }}
               >
                 <Typography sx={{ fontFamily: mono, fontSize: 10, letterSpacing: "0.04em", color: tokens.inkMuted, mb: 1.5 }}>
-                  Your ladder
+                  {copy.yourLadder}
                 </Typography>
                 <LadderPath words={history} maxHeight={420} size="md" />
               </Box>
@@ -169,3 +168,19 @@ export default function SoloWinScreen({
     </PageShell>
   );
 }
+
+// Display copy for this component: every rendered or announced string.
+const copy = {
+  newPuzzleLabel: "New puzzle",
+  completeBadge: "Ladder complete",
+  madeItTo: (target: string) => `You made it to ${target.toUpperCase()}`,
+  solvedIn: (moves: number, hintsUsed: number | undefined, par: number) =>
+    `Solved in ${moves} ${moves === 1 ? "move" : "moves"}${
+      hintsUsed ? ` with ${hintsUsed} ${hintsUsed === 1 ? "hint" : "hints"}` : ""
+    } par was ${par}.`,
+  perfectLadder: "Perfect ladder",
+  parWithHelp: "Par, with help",
+  shorterLadderExists: (par: number) => `A shorter ladder exists ${par} moves`,
+  home: "Home",
+  yourLadder: "Your ladder",
+} as const;

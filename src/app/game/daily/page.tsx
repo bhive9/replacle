@@ -73,7 +73,7 @@ function DailyGameInner() {
         target={puzzle.target}
         hintsUsed={hintsUsed}
         onPlayAgain={replay}
-        againLabel="Replay"
+        againLabel={copy.replayLabel}
         history={history}
         shareText={() =>
           buildDailyShareText({
@@ -91,7 +91,7 @@ function DailyGameInner() {
   if (isLoading || !puzzle) {
     return (
       <GamePageContainer>
-        <GameHeader modeLabel="Daily ladder" onNewGame={() => {}} showNewGame={false} />
+        <GameHeader modeLabel={copy.modeLabel} onNewGame={() => {}} showNewGame={false} />
         <BoardSkeleton />
       </GamePageContainer>
     );
@@ -116,7 +116,7 @@ function DailyGameInner() {
       >
         <Box
           component="section"
-          aria-label="Daily ladder board"
+          aria-label={copy.boardAria}
           sx={{
             width: "100%",
             maxWidth: 720,
@@ -136,7 +136,7 @@ function DailyGameInner() {
               }}
             >
               <Typography sx={{ fontFamily: mono, fontSize: 12, fontWeight: 600, color: tokens.inkSecondary }}>
-                {`Daily #${dayNumber}`}
+                {copy.puzzleLabel(dayNumber)}
               </Typography>
               <Box
                 sx={{
@@ -161,12 +161,12 @@ function DailyGameInner() {
                       lineHeight: 1.4,
                     }}
                   >
-                    {streak === 1 ? "1-day streak" : `${streak}-day streak`}
+                    {copy.streakChip(streak)}
                   </Typography>
                 ) : null}
                 <Button
                   onClick={replay}
-                  aria-label="Restart today's puzzle"
+                  aria-label={copy.restartAria}
                   variant="outlined"
                   startIcon={<RefreshRoundedIcon sx={{ fontSize: "18px !important" }} />}
                   sx={{
@@ -183,7 +183,7 @@ function DailyGameInner() {
                     component="span"
                     sx={{ display: "none", "@media (min-width:480px)": { display: "inline" } }}
                   >
-                    Restart
+                    {copy.restartLabel}
                   </Box>
                 </Button>
               </Box>
@@ -221,8 +221,8 @@ function DailyGameInner() {
               headerAction={
                 <>
                   {[
-                    { label: "Moves", value: moves, color: "#5B2A26" },
-                    { label: "Par", value: puzzle.par, color: "#575B26" },
+                    { label: copy.movesStatLabel, value: moves, color: "#5B2A26" },
+                    { label: copy.parStatLabel, value: puzzle.par, color: "#575B26" },
                   ].map((stat) => (
                     <Box
                       key={stat.label}
@@ -246,8 +246,8 @@ function DailyGameInner() {
                   ))}
                   <IconButton
                     onClick={hint}
-                    title="Hint: reveal the next word"
-                    aria-label="Hint: reveal the next word"
+                    title={copy.hintTitle}
+                    aria-label={copy.hintTitle}
                     sx={{ width: "2.5rem", height: "2.5rem" }}
                   >
                     {hintsUsed > 0 ? (
@@ -270,21 +270,17 @@ function DailyGameInner() {
 
         <Box
           component="section"
-          aria-label="Instructions"
+          aria-label={copy.rulesSectionAria}
           sx={{ width: "100%", maxWidth: 720, mt: 3, px: { xs: 0, sm: 0 } }}
         >
           <RulesCard
-            title="Instructions"
-            rules={[
-              "One puzzle a day, the same for everyone.",
-              "Change exactly one letter each move.",
-              "Replay an earlier rung to rewind the ladder.",
-            ]}
+            title={copy.rulesTitle}
+            rules={copy.rules}
             action={
               <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
                 <LightbulbRoundedIcon aria-hidden="true" sx={{ fontSize: 15, color: tokens.inkMuted }} />
                 <Typography sx={{ fontSize: 12.5, lineHeight: 1.55, color: tokens.inkSecondary }}>
-                  Stuck? Take a hint
+                  {copy.hintAction}
                 </Typography>
               </Box>
             }
@@ -293,9 +289,7 @@ function DailyGameInner() {
       </Box>
 
       <Box role="status" sx={visuallyHidden}>
-        {lastRewind
-          ? `Back to ${lastRewind.word.toUpperCase()}. ${lastRewind.discarded} ${lastRewind.discarded === 1 ? "move" : "moves"} discarded.`
-          : ""}
+        {lastRewind ? copy.rewindAnnouncement(lastRewind.word, lastRewind.discarded) : ""}
       </Box>
     </GamePageContainer>
   );
@@ -308,3 +302,27 @@ export default function DailyGame() {
     </Suspense>
   );
 }
+
+// Display copy for this page: every rendered or announced string.
+const copy = {
+  modeLabel: "Daily ladder",
+  boardAria: "Daily ladder board",
+  puzzleLabel: (dayNumber: number) => `Daily #${dayNumber}`,
+  streakChip: (streak: number) => (streak === 1 ? "1-day streak" : `${streak}-day streak`),
+  restartLabel: "Restart",
+  restartAria: "Restart today's puzzle",
+  movesStatLabel: "Moves",
+  parStatLabel: "Par",
+  hintTitle: "Hint: reveal the next word",
+  hintAction: "Stuck? Take a hint",
+  rulesSectionAria: "Instructions",
+  rulesTitle: "Instructions",
+  rules: [
+    "One puzzle a day, the same for everyone.",
+    "Change exactly one letter each move.",
+    "Replay an earlier rung to rewind the ladder.",
+  ],
+  rewindAnnouncement: (word: string, discarded: number) =>
+    `Back to ${word.toUpperCase()}. ${discarded} ${discarded === 1 ? "move" : "moves"} discarded.`,
+  replayLabel: "Replay",
+} as const;

@@ -26,7 +26,7 @@ export default function WordInput({
   disabled = false,
   error,
   onClearError,
-  helperText = "Four letters. Exactly one letter changed.",
+  helperText = copy.defaultHelperText,
 }: WordInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -64,7 +64,7 @@ export default function WordInput({
         }}
         action={
           <IconButton
-            aria-label="close"
+            aria-label={copy.closeAria}
             color="inherit"
             size="small"
             onClick={() => onClearError?.()}
@@ -77,8 +77,8 @@ export default function WordInput({
       <Box sx={{ display: "flex", gap: 1, alignItems: "stretch" }}>
         <OutlinedInput
           fullWidth
-          placeholder="Next word"
-          aria-label="Your word"
+          placeholder={copy.inputPlaceholder}
+          aria-label={copy.inputAria}
           value={value}
           onChange={(e) => {
             onChange(e.target.value.slice(0, 4).toUpperCase());
@@ -125,7 +125,7 @@ export default function WordInput({
         <Button
           onClick={submit}
           disabled={disabled || !value.trim()}
-          aria-label="Submit word"
+          aria-label={copy.submitAria}
           variant="contained"
           sx={{
             height: 52,
@@ -140,7 +140,7 @@ export default function WordInput({
           }}
         >
           <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
-            Play
+            {copy.submitLabel}
           </Box>
           <ArrowForwardRoundedIcon sx={{ fontSize: 18 }} />
         </Button>
@@ -152,3 +152,13 @@ export default function WordInput({
     </Box>
   );
 }
+
+// Display copy for this component: every rendered or announced string.
+const copy = {
+  defaultHelperText: "Four letters. Exactly one letter changed.",
+  closeAria: "close",
+  inputPlaceholder: "Next word",
+  inputAria: "Your word",
+  submitAria: "Submit word",
+  submitLabel: "Play",
+} as const;

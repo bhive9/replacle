@@ -21,16 +21,25 @@ export default function LadderGoal({ start, target, par }: LadderGoalProps) {
   return (
     <Box
       component="section"
-      aria-label={`Puzzle from ${start.toUpperCase()} to ${target.toUpperCase()}, par ${par}`}
+      aria-label={copy.goalAria(start, target, par)}
       sx={{ textAlign: "center" }}
     >
       <Typography sx={{ fontSize: 14.5, lineHeight: 1.6, color: tokens.inkSecondary }}>
-        Can you go from{" "}
+        {copy.goalLead}{" "}
         <Box component="span" sx={word}>
           {start.toUpperCase()}
         </Box>{" "}
-        to <Box component="span" sx={word}>{target.toUpperCase()}</Box>?
+        {copy.goalMiddle} <Box component="span" sx={word}>{target.toUpperCase()}</Box>{copy.goalEnd}
       </Typography>
     </Box>
   );
 }
+
+// Display copy for this component: every rendered or announced string.
+const copy = {
+  goalLead: "Can you go from",
+  goalMiddle: "to",
+  goalEnd: "?",
+  goalAria: (start: string, target: string, par: number) =>
+    `Puzzle from ${start.toUpperCase()} to ${target.toUpperCase()}, par ${par}`,
+} as const;

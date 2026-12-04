@@ -9,7 +9,7 @@ export async function GET(
 
   const game = await getRemoteGame(gameId);
   if (!game) {
-    return NextResponse.json({ error: "Game not found" }, { status: 404 });
+    return NextResponse.json({ error: copy.gameNotFound }, { status: 404 });
   }
 
   const stream = new ReadableStream({
@@ -48,3 +48,8 @@ export async function GET(
     },
   });
 }
+
+// Response copy for this route: every string the client can surface.
+const copy = {
+  gameNotFound: "Game not found",
+} as const;
