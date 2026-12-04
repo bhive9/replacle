@@ -48,8 +48,9 @@ export function useDailyGame(ready: boolean, dictionary: Set<string>, answerPool
         run = null;
       }
 
-      if (savedResult && !run) {
-        // Solved earlier today: show that result, ready to replay.
+      if (savedResult && savedResult.start === daily.start && !run) {
+        // Solved earlier today, and the record matches today's puzzle:
+        // show that result, ready to replay.
         setResult(savedResult);
         setHistory(savedResult.history);
         setHintsUsed(savedResult.hintsUsed ?? 0);
@@ -113,6 +114,7 @@ export function useDailyGame(ready: boolean, dictionary: Set<string>, answerPool
         const fresh = !loadDailyResult(day);
         saveDailyResult({
           date: day,
+          start: puzzle.start,
           history: nextHistory,
           par: puzzle.par,
           hintsUsed,

@@ -3,6 +3,7 @@ import {
   dateKey,
   dayNumber,
   getDailyPuzzle,
+  loadDailyResult,
   previousDayKey,
 } from "@/lib/daily";
 import { shortestPathLength } from "@/lib/solo-game";
@@ -123,6 +124,32 @@ describe("buildDailyShareText", () => {
     });
     expect(text.split("\n")[1]).toBe("COOL to POOP in 1 moves (par 5), with help");
     expect(text).not.toContain("\u{1F525}");
+  });
+});
+
+describe("loadDailyResult", () => {
+  it("accepts a well-formed result for today", () => {
+    localStorage.setItem(
+      "replacle:daily-result:2026-12-08",
+      JSON.stringify({ date: "2026-12-08", start: "coin", history: ["coin", "mine", "mime"], par: 2, hintsUsed: 0 })
+    );
+    const result = loadDailyResult("2026-12-08");
+    expect(result?.start).toBe("coin");
+    expect(result?.history).toEqual(["coin", "mine", "mime"]);
+  });
+
+  it("rejects records that predate the current puzzle (stale pools) or are malformed", () => {
+    localStorage.setItem(
+      "replacle:daily-result:2026-12-08",
+      JSON.stringify({ date: "2026-12-08", history: ["zoom", "zoon", "moxa"], par: 5, hintsUsed: 5 })
+    );
+    expect(loadDailyResult("2026-12-08")).toBeNull();
+
+    localStorage.setItem(
+      "replacle:daily-result:2026-12-08",
+      JSON.stringify({ date: "2026-12-08", start: "coin", history: ["zoom", "moxa"], par: 5, hintsUsed: 5 })
+    );
+    expect(loadDailyResult("2026-12-08")).toBeNull();
   });
 });
 

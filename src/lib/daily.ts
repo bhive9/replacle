@@ -114,6 +114,8 @@ const RESULT_PREFIX = "replacle:daily-result:";
 export interface DailyResult {
   /** The date key this result belongs to. */
   date: string;
+  /** The start word of the puzzle this run solved; guards stale records. */
+  start: string;
   history: string[];
   par: number;
   hintsUsed: number;
@@ -124,7 +126,15 @@ export function loadDailyResult(date: string): DailyResult | null {
     const raw = localStorage.getItem(RESULT_PREFIX + date);
     if (!raw) return null;
     const saved = JSON.parse(raw) as DailyResult;
-    if (saved?.date !== date || !Array.isArray(saved.history) || saved.history.length < 2) return null;
+    if (
+      saved?.date !== date ||
+      typeof saved?.start !== "string" ||
+      !Array.isArray(saved.history) ||
+      saved.history.length < 2 ||
+      saved.history[0] !== saved.start
+    ) {
+      return null;
+    }
     return saved;
   } catch {
     return null;
