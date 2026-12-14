@@ -6,9 +6,6 @@ import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { mono, tokens } from "@/theme";
 
-// Every rung is exactly four letters (see src/lib/game-logic.ts).
-const WORD_LENGTH = 4;
-
 interface WordInputProps {
   value: string;
   onChange: (value: string) => void;
@@ -44,11 +41,6 @@ export default function WordInput({
 
   const submit = () => {
     if (!disabled && value.trim()) onSubmit();
-  };
-
-  const setValue = (next: string) => {
-    onChange(next.slice(0, WORD_LENGTH).toUpperCase());
-    if (error) onClearError?.();
   };
 
   return (
@@ -88,7 +80,10 @@ export default function WordInput({
           placeholder={copy.inputPlaceholder}
           aria-label={copy.inputAria}
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => {
+            onChange(e.target.value.slice(0, 4).toUpperCase());
+            if (error) onClearError?.();
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
@@ -98,7 +93,7 @@ export default function WordInput({
           inputRef={inputRef}
           disabled={disabled}
           inputProps={{
-            maxLength: WORD_LENGTH,
+            maxLength: 4,
             autoComplete: "off",
             autoCapitalize: "characters",
             spellCheck: false,
